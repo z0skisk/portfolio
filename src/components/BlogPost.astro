@@ -15,10 +15,11 @@ interface Props {
   slug: string;
   langs?: ('en' | 'vi')[];
   tags?: string[];
+  image?: string;
   readingTime?: number;
 }
 
-const { title, description, date, lang, slug, langs = ['en', 'vi'], tags = [], readingTime } = Astro.props;
+const { title, description, date, lang, slug, langs = ['en', 'vi'], tags = [], image, readingTime } = Astro.props;
 
 const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US', {
   year: 'numeric',
@@ -35,6 +36,18 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
   hideBottomNav={true}
   pageLang={lang}
   ogType="article"
+  image={image}
+  imageAlt={title}
+  alternateLinks={[
+    ...langs.map((availableLang) => ({
+      hreflang: availableLang,
+      href: new URL(`/blogs/${availableLang}/${slug}/`, Astro.site).toString()
+    })),
+    {
+      hreflang: 'x-default',
+      href: new URL(`/blogs/en/${slug}/`, Astro.site).toString()
+    }
+  ]}
 >
   <article class="blog-post">
     <div class="blog-post__container">
@@ -69,9 +82,22 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
   "headline": title,
   "description": description,
   "datePublished": date.toISOString(),
+  "dateModified": date.toISOString(),
+  "image": new URL(image || '/assets/og/default.png', Astro.site).toString(),
+  "inLanguage": lang,
   "author": {
     "@type": "Person",
     "name": "Khoa Ngo"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Khoa Ngo",
+    "url": Astro.site?.toString()
+  },
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "Khoa Ngo Blogs",
+    "url": new URL('/blogs/', Astro.site).toString()
   },
   "url": new URL(Astro.url.pathname, Astro.site).toString(),
   "mainEntityOfPage": {

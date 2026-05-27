@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../components/BaseLayout.astro";
-import { getEntry } from "astro:content";
+import { getEntry, render } from "astro:content";
 import { marked } from "marked";
 import GithubStats from "../components/GithubStats.astro";
 import "../styles/pages/home.css";
@@ -10,7 +10,7 @@ const interestsEntry = await getEntry("home", "interests");
 
 const timeline = aboutEntry?.data.timeline || [];
 const { Content: InterestsContent } = interestsEntry
-  ? await interestsEntry.render()
+  ? await render(interestsEntry)
   : { Content: null };
 
 function parseMarkdown(text: string): string {

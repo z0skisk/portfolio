@@ -9,14 +9,14 @@
     "lint": "astro check"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.14",
-    "@astrojs/sitemap": "^3.2.1",
-    "@astrojs/vercel": "^9.0.5",
+    "@astrojs/rss": "^4.0.18",
+    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/vercel": "^10.0.7",
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.37.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
-    "astro": "^5.16.9",
+    "astro": "^6.3.8",
     "marked": "^17.0.1",
     "resend": "^6.12.2"
   },
@@ -27,5 +27,9 @@
     "rehype-rewrite": "^4.0.4",
     "remark-images": "^4.1.0",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "path-to-regexp": "^6.3.0",
+    "yaml": "^2.8.3"
   }
 }

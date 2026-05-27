@@ -1,5 +1,5 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BlogPost from '../../../components/BlogPost.astro';
 import { getReadingTime } from '../../../scripts/utils/reading-time';
 
@@ -44,7 +44,7 @@ interface Props {
 
 const { post, lang, slug, langs = ['en', 'vi'] } = Astro.props as Props;
 const readingTime = getReadingTime(post.body);
-const { Content } = await post.render();
+const { Content } = await render(post);
 ---
 
 <BlogPost
@@ -55,6 +55,7 @@ const { Content } = await post.render();
   slug={slug}
   langs={langs}
   tags={post.data.tags}
+  image={post.data.image}
   readingTime={readingTime}
 >
   <Content />
@@ -65,4 +66,3 @@ const { Content } = await post.render();
   description: post.data.description,
   tags: post.data.tags
 })} />
-

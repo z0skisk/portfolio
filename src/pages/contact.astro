@@ -8,7 +8,7 @@ import '../styles/pages/contact.css';
   description="Get in touch"
   currentPage="contact"
 >
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <section class="contact-page">
     <div class="contact__container">
 
@@ -119,8 +119,6 @@ import '../styles/pages/contact.css';
   const form      = document.getElementById('contact-form')     as HTMLFormElement | null;
   const submitBtn = document.getElementById('contact-submit')   as HTMLButtonElement | null;
   const errorEl   = document.getElementById('contact-error')    as HTMLElement | null;
-  const successEl = document.getElementById('contact-success')  as HTMLElement | null;
-  const countdown = document.getElementById('contact-countdown') as HTMLElement | null;
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();

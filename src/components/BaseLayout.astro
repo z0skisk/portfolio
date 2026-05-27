@@ -13,6 +13,9 @@ interface Props {
   description: string;
   keywords?: string;
   image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   currentPage?: string;
   themeColor?: string;
   /** Hide the default bottom nav (for pages with custom nav like blog posts) */
@@ -21,18 +24,24 @@ interface Props {
   pageLang?: 'en' | 'vi';
   /** Open Graph type (default: 'website', use 'article' for blog posts) */
   ogType?: string;
+  /** Alternate language URLs for localized pages */
+  alternateLinks?: Array<{ hreflang: string; href: string }>;
 }
 
 const {
   title,
   description,
   keywords = "web developer, portfolio, javascript, typescript, node.js, docker, software engineer",
-  image = '/assets/icon/main.png',
+  image = '/assets/og/default.png',
+  imageAlt = title,
+  imageWidth = 1200,
+  imageHeight = 630,
   currentPage = '',
   themeColor = '#000000',
   hideBottomNav = false,
   pageLang = 'en',
-  ogType = 'website'
+  ogType = 'website',
+  alternateLinks = []
 } = Astro.props;
 
 const htmlLang = pageLang;
@@ -61,6 +70,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <meta name="keywords" content={keywords}>
   <meta name="theme-color" content={themeColor}>
   <link rel="canonical" href={canonicalURL.toString()}>
+  {alternateLinks.map((link) => (
+    <link rel="alternate" hreflang={link.hreflang} href={link.href}>
+  ))}
   
   <!-- RSS Feed -->
   <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="Khoa Ngo Blogs RSS">
@@ -71,6 +83,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:image" content={new URL(image, Astro.site).toString()}>
+  <meta property="og:image:alt" content={imageAlt}>
+  <meta property="og:image:width" content={imageWidth.toString()}>
+  <meta property="og:image:height" content={imageHeight.toString()}>
   <meta property="og:locale" content={ogLocale}>
   <meta property="og:site_name" content="Khoa Ngo Portfolio">
   
@@ -80,6 +95,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <meta name="twitter:title" content={title}>
   <meta name="twitter:description" content={description}>
   <meta name="twitter:image" content={new URL(image, Astro.site).toString()}>
+  <meta name="twitter:image:alt" content={imageAlt}>
   
   <!-- Additional SEO -->
   <meta name="author" content="Khoa Ngo">
@@ -166,4 +182,3 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     }
   }
 </style>
-

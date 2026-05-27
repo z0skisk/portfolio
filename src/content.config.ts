@@ -1,7 +1,13 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const blogsCollection = defineCollection({
-  type: 'content',
+  loader: glob({
+    base: './src/content/blogs',
+    pattern: '**/*.md',
+    generateId: ({ entry }) => entry,
+  }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -12,7 +18,11 @@ const blogsCollection = defineCollection({
 });
 
 const homeCollection = defineCollection({
-  type: 'content',
+  loader: glob({
+    base: './src/content/home',
+    pattern: '**/*.md',
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
   schema: z.object({
     title: z.string(),
     order: z.number().default(0),
@@ -24,7 +34,6 @@ const homeCollection = defineCollection({
 });
 
 export const collections = {
-  'blogs': blogsCollection,
-  'home': homeCollection,
+  blogs: blogsCollection,
+  home: homeCollection,
 };
-
