@@ -7,57 +7,57 @@ tags: ["OAuth", "base-knowledge", "short-post"]
 
 # What is OAuth?
 
-OAuth is an open standard that defines an authorization flow between systems. Applications/webs can obtain tokens to authorize access to user resources from other systems that the application/web needs without knowing the user's password. Instead of requiring third-party applications to store user login credentials, OAuth allows users to grant permissions directly, and the application only receives an access token that represents that access permission.
+OAuth is an open standard for authorization between systems. It lets an application obtain a token to access a user's resources from another system without ever knowing the user's password. Instead of forcing third-party apps to store login credentials, OAuth lets users grant access directly, and the app receives an access token that represents that permission.
 
 # What is OAuth used for?
 
 Examples include Google Calendar, Google Drive, and Gmail.
 
-For Gmail, we might encounter Outlook on Windows, for example. We will log in to Google and then grant access permissions to Gmail—create, edit, delete, etc.—for Outlook instead of providing login credentials to Outlook.
+For example, imagine Outlook on Windows trying to access Gmail. Instead of giving Outlook your Google password, you log in to Google and grant Outlook permission to create, edit, or delete mail on your behalf.
 
-Applications need to access through Google's API to interact with resources, and the current application/web needs a token to authorize and define the scope of permissions for that user's resources. This requires a method to obtain this token through several steps.
+The application needs to use Google's API to interact with those resources, and it needs a token to define exactly what it is allowed to do. OAuth provides a way to get that token in a few steps.
 
-We will go through OAuth 2.0, the new standard that completely replaces version 1.0 (complex in the exchange process, limited in implementation despite being secure).
+We'll walk through OAuth 2.0, the standard that replaced version 1.0. Version 1.0 was secure but much more complicated to implement.
 
-Web (JavaScript) from client-side application:
+Client-side flow in JavaScript:
 
 ![Google OAuth 2.0 communicate](/assets/blogs/o-auth/1.png)
 
 # Steps:
 
-- First, when a user accesses an application/web that needs resources from Google, this application will send an `Authorization request` to Google servers. This request also includes information about which user and which resources the application needs to access.
+- First, when a user opens an app that needs Google resources, the app sends an `Authorization request` to Google's servers. The request includes which user and which resources it wants to access.
 
-- User logs in to Google so Google can authenticate (authentication) the user's identity.
+- The user logs in to Google so Google can authenticate their identity.
 
-- After the user logs in, they will see a screen showing which permissions the application needs from Google, then confirm that they grant permissions to the application/web.
+- After login, Google shows the permissions the app is asking for, and the user confirms the access.
 
-- Google now knows the user has granted access to resources, sends back an `Authorization code` (also called `exchange code`) as proof that the user has granted the application access to those resources. This contains the exchange code and proof.
+- Google then sends back an `Authorization code` (also called an `exchange code`) as proof that the user granted access. This code is only used to continue the flow; it does not give direct resource access by itself.
 
-- The `Authorization code` is used as proof to begin the most important token exchange, the `access token` to access resources. The application will send this proof along with the exchange code to Google for the final token exchange and receive an `access token`.
+- The app exchanges the `Authorization code` for an `access token`, which is the token it will use to access resources.
 
-- Now that we have the `access token`, use it to call APIs to interact with resources with the granted permissions.
+- Once the app has the `access token`, it can call APIs and act within the permissions the user granted.
 
 ## Terms:
 
-- Authorization request: requesting permission to access the resources the application needs, waiting for user authentication.
+- Authorization request: a request asking for permission to access the resources the app needs.
 
-- Authorization code (exchange code): used as proof that the user has granted permissions for resources, and does not contain information to access resources.
+- Authorization code (exchange code): proof that the user granted permission. It is not the token used to access resources.
 
-- Access token: this token is what the application uses to access resources with granted permissions.
+- Access token: the token the application uses to access resources.
 
-- Resource Owner: the user (you).
+- Resource Owner: the user.
 
-- Client: third-party application/web.
+- Client: the third-party application or website.
 
-- Authorization Server: server that issues tokens (Google OAuth Server).
+- Authorization Server: the server that issues tokens, such as Google's OAuth server.
 
-- Resource Server: server that contains resources (Google Drive API, Gmail API, ...).
+- Resource Server: the server that hosts the resources, such as the Google Drive API or Gmail API.
 
 ## Notes:
 
 - Authorization and Authentication are different.
 
-- Authorization is granting permissions, Authentication is verifying identity.
+- Authorization is granting permissions. Authentication is verifying identity.
 
 # Source:
 

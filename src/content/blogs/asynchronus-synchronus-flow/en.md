@@ -15,7 +15,7 @@ Synchronous code runs line by line. Each line must finish before the next one st
 console.log("Step 1");
 console.log("Step 2");
 console.log("Step 3");
-// Output: Step 1, Step 2, Step 3 — always in order
+// Output: Step 1, Step 2, Step 3, always in order
 ```
 
 A blocking example:
@@ -31,13 +31,13 @@ waitFor(3000); // freezes for 3 seconds
 console.log("After wait"); // only runs after the freeze
 ```
 
-This works fine for simple scripts, but in a browser that handles user interactions, blocking is a serious problem — the page becomes unresponsive.
+This works fine for simple scripts, but in a browser that handles user interactions, blocking is a real problem. The page becomes unresponsive.
 
 ## Why does JavaScript need asynchronous code?
 
-JavaScript is single-threaded — it has one call stack, meaning it can only run one piece of code at a time. If you make a network request synchronously, the entire page freezes until the response arrives.
+JavaScript is single-threaded, so it can only run one piece of code at a time. If you make a network request synchronously, the entire page freezes until the response arrives.
 
-Asynchronous code solves this: "start this task, and when it finishes, let me know — keep running other code in the meantime."
+Asynchronous code solves this: "start this task, and when it finishes, let me know. In the meantime, keep running other code."
 
 ```typescript
 console.log("Start");
@@ -76,7 +76,7 @@ fetchUser(1, (user) => {
 });
 ```
 
-Problem: nesting callbacks leads to "callback hell" — deeply indented, hard-to-read code.
+Problem: nesting callbacks leads to "callback hell", deeply indented, hard-to-read code.
 
 ### Promises
 
@@ -107,11 +107,11 @@ async function loadUser(id: number): Promise<void> {
 }
 ```
 
-`async/await` is syntactic sugar over Promises — reads like synchronous code, does not block.
+`async/await` is syntactic sugar over Promises. It reads like synchronous code without blocking.
 
 ## When to use each
 
 - **Synchronous**: calculations, data transformation, anything fast with no external dependencies.
-- **async/await**: API calls, file reads, database queries — any I/O operation.
-- **Callbacks**: event listeners (`addEventListener`) — when the callback needs to fire repeatedly, not just once.
+- **async/await**: API calls, file reads, database queries, any I/O operation.
+- **Callbacks**: event listeners (`addEventListener`), when the callback needs to run repeatedly, not just once.
 - **Promises directly**: `Promise.all` or `Promise.race` to run multiple async operations in parallel.

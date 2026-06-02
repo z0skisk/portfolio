@@ -15,7 +15,7 @@ Code đồng bộ chạy từng dòng một, theo thứ tự. Mỗi dòng phải
 console.log("Bước 1");
 console.log("Bước 2");
 console.log("Bước 3");
-// Output: Bước 1, Bước 2, Bước 3 — luôn theo thứ tự
+// Output: Bước 1, Bước 2, Bước 3, luôn theo thứ tự
 ```
 
 Ví dụ về blocking:
@@ -31,13 +31,13 @@ waitFor(3000); // đóng băng 3 giây
 console.log("Sau khi chờ"); // chỉ chạy sau khi hết đóng băng
 ```
 
-Với script đơn giản thì không vấn đề, nhưng trên browser khi người dùng đang tương tác, việc chặn như vậy khiến trang web bị đóng băng hoàn toàn.
+Với script đơn giản thì không vấn đề. Nhưng trên browser, khi người dùng đang tương tác, việc chặn như vậy sẽ làm trang web bị đóng băng.
 
 ## Tại sao JavaScript cần code bất đồng bộ?
 
-JavaScript chỉ có một luồng (single-threaded) — tại một thời điểm chỉ chạy một đoạn code. Nếu gọi network request theo kiểu đồng bộ, toàn bộ trang sẽ đóng băng cho đến khi nhận được response.
+JavaScript chỉ có một luồng (single-threaded), nên mỗi thời điểm chỉ chạy được một đoạn code. Nếu gọi network request theo kiểu đồng bộ, toàn bộ trang sẽ đóng băng cho đến khi có response.
 
-Code bất đồng bộ giải quyết điều này: "bắt đầu tác vụ này, khi xong thì báo lại — trong lúc đó tiếp tục chạy việc khác."
+Code bất đồng bộ giải quyết chuyện này: "bắt đầu tác vụ này, khi xong thì báo lại, còn trong lúc đó cứ chạy việc khác."
 
 ```typescript
 console.log("Bắt đầu");
@@ -76,7 +76,7 @@ fetchUser(1, (user) => {
 });
 ```
 
-Vấn đề: lồng callback vào nhau tạo ra "callback hell" — code thụt lề sâu, rất khó đọc và bảo trì.
+Vấn đề: lồng callback vào nhau tạo ra "callback hell", code thụt lề sâu, rất khó đọc và bảo trì.
 
 ### Promise
 
@@ -107,11 +107,11 @@ async function loadUser(id: number): Promise<void> {
 }
 ```
 
-`async/await` là cú pháp bọc bên ngoài Promise — code trông như đồng bộ nhưng không chặn luồng. Đây là cách viết được khuyến khích hiện nay.
+`async/await` là một lớp cú pháp bọc ngoài Promise, nên code nhìn giống đồng bộ nhưng không chặn luồng. Đây là cách viết được dùng nhiều hiện nay.
 
 ## Khi nào dùng cái gì?
 
 - **Đồng bộ**: tính toán, xử lý dữ liệu, bất cứ thứ gì nhanh và không phụ thuộc tài nguyên bên ngoài.
-- **async/await**: gọi API, đọc file, query database — mọi tác vụ I/O.
-- **Callback**: event listener (`addEventListener`) — khi callback cần kích hoạt nhiều lần, không chỉ một lần.
+- **async/await**: gọi API, đọc file, query database, các tác vụ I/O.
+- **Callback**: event listener (`addEventListener`), khi callback cần chạy nhiều lần, không chỉ một lần.
 - **Promise trực tiếp**: `Promise.all` hoặc `Promise.race` để chạy nhiều tác vụ bất đồng bộ song song.

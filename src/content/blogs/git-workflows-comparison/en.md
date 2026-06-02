@@ -11,43 +11,43 @@ What are Gitflow, Github flow, and Gitlab flow, and how do they differ? (Testing
 
 ## Answer:
 
-Common ways to work with Git are Gitflow, Github flow, and Gitlab flow. I will call the main branch (or master) main.
+Common Git workflows are Gitflow, Github flow, and Gitlab flow. I will call the main branch `main` for simplicity.
 
 ### Gitflow:
 
-- This is the classic way of dividing a project into multiple parts. There are 3 main types: main/production/release, develop, feature/hot-fix.
+- This is the classic way to split a project into multiple branches. The main ones are `main`/`production`/`release`, `develop`, and `feature`/`hot-fix`.
 
-- Among these, main is the primary branch, usually managed by the project manager when merging from develop. A new branch called production/release can be added by version.
+- `main` is the primary branch, usually managed when changes are merged from `develop`. A `production` or `release` branch can be added per version.
 
-- Next is the develop branch. This is the branch where everyone in the team will work together. All new features will be merged into this branch and can be used to deploy to staging for testing before the official launch on production on the main branch.
+- `develop` is where the team works together. New features are merged here first, then deployed to staging for testing before they go to production.
 
-- Finally, there is feature/. Usually, this is a branch that developers will create with a name for a new feature, develop in this branch, then rebase onto develop before merging and merge after code review and completion.
+- `feature/` branches are usually created for each new feature. Developers work there first, then rebase onto `develop` before merging after code review.
 
-- Additionally, when there is an error, there will be a hot-fix branch used to resolve major bugs promptly when production has errors. After completion, it will be merged into both production/main/release and develop.
+- `hot-fix` branches are used when production has a serious bug. After the fix is done, it gets merged back into both `main` and `develop`.
 
 **Pros and Cons:**
 
-- Detailed environment, clearer workflow.
+- Clear environment separation and a more explicit workflow.
 
-- Complex when there are many environments, and the more branches there are, the more likely conflicts will occur when merging. :D This is something people will be quite concerned about.
+- Becomes complex when there are many environments, and more branches usually means more merge conflicts. :D
 
-- CI/CD is more difficult because there is both production/release for main, and dev for staging.
+- CI/CD is harder to manage because you end up with separate branches for production and staging.
 
 ### Github flow:
 
-- This method is faster than Gitflow, with only one main branch and feature, hot-fix branches. The main branch will be the primary branch and everyone works around it.
+- This is faster than Gitflow. It usually has one `main` branch plus `feature` and `hot-fix` branches, and everyone works around `main`.
 
 **Pros and Cons:**
 
-- This method reduces the complex process of Gitflow but at the same time, the version after merging will be production/release instead of having a staging phase for testing.
+- It cuts down the complexity of Gitflow, but after merging, changes usually go straight toward production instead of going through a separate staging phase.
 
-- Easier CI/CD (main branch).
+- Easier CI/CD because the flow stays centered around `main`.
 
 ### Gitlab flow:
 
-- This is a process that combines both Gitflow and Github flow (hybrid). Depending on the team's standards. Usually, there will also be main, feature, staging, production/release.
+- This combines Gitflow and Github flow. The exact setup depends on the team's standards, but it usually includes `main`, `feature`, `staging`, and `production/release`.
 
-- This process can be:
+- A flow can look like this:
 
 `feature -> main -> staging -> release`
 
@@ -57,9 +57,8 @@ or
 
 **Pros:**
 
-- More flexible.
+- More flexible than the other two.
 
-- Suitable for CI/CD.
+- Good fit for CI/CD.
 
-- Clear environment distinction (dev, staging, production).
-
+- Clear separation between dev, staging, and production.

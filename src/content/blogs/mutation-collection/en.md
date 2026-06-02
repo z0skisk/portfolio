@@ -5,7 +5,7 @@ date: 2025-12-19
 tags: ["bug", "short-post"]
 ---
 
-When I worked on a snake game at the company, I encountered a classic bug that was very hard to spot in a large codebase. It was the issue of mutating an array while iterating over it. You can see the example below:
+When I worked on a snake game at the company, I ran into a classic bug that was hard to spot in a large codebase: mutating an array while iterating over it. Here's the example:
 
 ```typescript
   roomData.players.forEach((player) => {
@@ -24,23 +24,23 @@ app-1  | o-YtjCYy050TW9H0AAAB
 app-1  | [DEBUG]: 2
 ```
 
-## What
+## What happened
 
-This is a simple example as you can see I'm iterating through each player in roomData. The first console.log shows 2 players, and roomData.players.length also shows 2, but `console.log(player.id);` only runs once.
+In this example, I'm iterating through each player in `roomData`. The first `console.log` shows 2 players, and `roomData.players.length` also shows 2, but `console.log(player.id);` only runs once.
 
-## Why
+## Why it happens
 
-The reason is that I'm calling the `killPlayer` function while iterating, and this function affects the `roomData` array by removing a player. This means there were initially 2 players, but when the loop runs, one player gets removed. That's why only one log appears even though there were initially 2.
+The reason is that `killPlayer` runs while I'm still iterating, and it removes a player from `roomData`. So even though the array started with 2 players, one gets removed during the loop, which is why only one log appears.
 
-This is a classic bug that you can easily encounter when deleting an element from an array while iterating over it.
+This is a classic bug you can run into when deleting elements from an array while iterating over it.
 
-## How to solve
+## How to solve it
 
-There is always more than one way to solve a problem unless the problem is just boolean, I mean binary. :D
+There is usually more than one way to solve a problem, unless the problem is just boolean, I mean binary. :D
 
-### Solution 1:
+### Solution 1: iterate backwards
 
-Delete the last element of the array and the index will run from the end to 0, the length changes each time an element is deleted but i also `-1` to delete the last element of the array.
+Iterate from the end of the array back to `0`. The length changes every time an element is deleted, but the index still moves safely backward.
 
 Example:
 
@@ -75,21 +75,21 @@ app-1  | [DEATH] Game: 1766979246579-jdwemtzz8xf, Socket: hLxAlYSUHVmryFyyAAAD, 
 app-1  | [DISCONNECT] Player "snake4" with socket hLxAlYSUHVmryFyyAAAD disconnected in room 1766979246579-jdwemtzz8xf.
 ```
 
-With this approach, initially the array will have 3 elements, we will delete from the last element of the array and decrease down to 0. But the code will be harder to read.
+With this approach, the array starts with 3 elements and gets trimmed from the end down to `0`. The downside is that the code is a little harder to read.
 
-#### Why does this work?
+#### Why it works
 
-Because the old way instead of iterating from 0 to the end, the length of the array has changed and makes roomData.players.length smaller each time we iterate through the index and cannot iterate through all of them. But currently we iterate through the last element first, delete the last element then `- 1` for the next iteration and the length will be correct.
+If you iterate from `0` to the end, the array length changes as items are removed, so some elements get skipped. When you start from the last element, delete it, then move to `i - 1`, the indexes stay valid.
 
-#### Good: 
+#### Good
 
-This approach doesn't need to create a new copy variable.
+This approach does not need a copy of the array.
 
-### Solution 2:
+### Solution 2: iterate over a copy
 
-Create a copy of that data and iterate through the copy to modify/delete the data. We can just copy the index of the object if we only need ids to know which element to delete, for example.
+Create a copy of the data and iterate over that copy while modifying the original array. If you only need IDs, you can copy just the identifiers.
 
-The example below has this.games[gameId].players as an array containing all indices of roomData.players and we will use these indices to delete elements in roomData.
+In the example below, `this.games[gameId].players` holds the player IDs from `roomData.players`, and we use those IDs to delete items from `roomData`.
 
 ```typescript
 Object.entries(this.games[gameId].players).forEach(([player]) => {
@@ -120,16 +120,14 @@ app-1  | [DEATH] Game: 1766979497017-8yxtctnvbmx, Socket: P6tNeqCfyuP_im7SAAAH, 
 app-1  | [DISCONNECT] Player "human2" with socket P6tNeqCfyuP_im7SAAAH disconnected in room 1766979497017-8yxtctnvbmx.     
 ```
 
-#### Good:
+#### Good
 
-This code is very easy to read, using a new variable containing the old array information and deleting that array from here.
+This is easier to read because you work with a separate copy of the old array data.
 
-#### Limitation:
+#### Limitation
 
-Need to create a new variable, requires more handling.
+You need an extra variable, so there's a bit more handling.
 
-## endl
+## End
 
-This is the end of this post. If there are any mistakes, please contribute your feedback directly through the information at the end (footer) of the portfolio. I hope this information will be helpful. :D
-
-
+This is the end of the post. If you spot any mistakes, feel free to leave feedback through the portfolio footer. I hope this helps. :D

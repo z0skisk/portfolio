@@ -11,13 +11,13 @@ What is OOP? (Fundamental knowledge)
 
 ## Answer:
 
-OOP is Object-oriented programming. It means organizing code in a structured way by objects.
+OOP stands for object-oriented programming. It means organizing code in a structured way around objects.
 
-Take a simple example like when there is a user object: `user` will have functions and properties like: `login()`, `name`, `payBy()`.
+Take a simple example: if you have a `user` object, it can hold functions and properties like `login()`, `name`, and `payBy()`.
 
-If we don't organize this by object, code will be mixed together (coupling), which makes code harder to maintain, modify, and also harder to read.
+If we don't organize code by object, everything gets mixed together. That coupling makes the code harder to maintain, modify, and read.
 
-If we restructure with a `user`:
+If we structure it around a `user` object:
 
 ```typescript
 
@@ -32,13 +32,13 @@ class user {
 
 ```
 
-then when calling the function it will be `user.userName = Khoa`, `user.login()`.
+then we'd call it like `user.userName = "Khoa"` and `user.login()`.
 
 ### Encapsulation
 
-Code is now easier to read and these functions belong to that specific object and only expose the components that need to be used externally. Therefore, the logic within the object will be protected and not changed from outside.
+The code is easier to read because those functions belong to that specific object and only expose what needs to be used from the outside. The internal logic stays protected.
 
-- Child classes can reuse parent classes and reduce code duplication:
+- Child classes can reuse parent classes and reduce duplication:
 
 ```typescript
 
@@ -52,11 +52,11 @@ class car {
 }
 ```
 
-Although this reduces code duplication, it also has the potential for code to become interdependent, and when the parent class changes, the child class will break.
+This reduces duplication, but it can also create tight coupling. If the parent class changes, the child class may break too.
 
 ### Polymorphism
 
-An example of polymorphism is addition. We have a simple add() function, but when we fill in parameters a.add(b) where b is a real number, integer, or fraction, the object will automatically understand and perform the addition operation. This is polymorphism. But it doesn't mean using if () and else(). Specifically:
+Addition is a simple example of polymorphism. We can have a basic `add()` function, but when we pass different types such as integers or decimals, the object can handle them in different ways. That is polymorphism. It does not mean using `if` and `else` everywhere. For example:
 
 ```typescript
 interface Add {
@@ -86,7 +86,6 @@ addThreeArgument(numberAdder, 1, 2, 3);
 addThreeArgument(floatAdder, 1.1, 2.2, 3.3);
 ```
 
-Simply put, it creates multiple forms for one object. The object will automatically choose based on type without needing to check.
+In short, one object can take multiple forms, and the right one is chosen based on type without manual checks.
 
-This also helps easily add logs to check which class the error is actually in, because if using if-else, the code will have logic coupling with each other and be harder to mock test.
-
+It also makes logging and debugging easier, because you can check which class is actually involved without stuffing the logic into a long `if`/`else` chain that is harder to mock and test.
