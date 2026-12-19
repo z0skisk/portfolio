@@ -1,130 +1,98 @@
 /**
  * Project Card Interactions
- * - Toggle expand/collapse
- * - Image gallery navigation
- * - Image lightbox
+ * - Versioned mini-masonry image gallery switcher
+ * - Opens full version image set in scrollable lightbox
  */
 
 import { createLightbox } from './lightbox';
-import { createSwipeHandler } from './utils/swipe';
 
-/**
- * Initializes image gallery navigation for a project card
- */
+interface GalleryVersion {
+  label: string;
+  images: string[];
+}
+
+const MAX_PREVIEW_TILES = 4;
+
 function initGallery(gallery: HTMLElement): void {
-  const imagesData = gallery.getAttribute('data-images');
-  if (!imagesData) return;
-  
-  const images: string[] = JSON.parse(imagesData);
-  if (images.length <= 1) return;
-  
-  const container = gallery.querySelector('.project-gallery__container');
-  const image = gallery.querySelector('.project-gallery__image') as HTMLImageElement;
-  const prevBtn = gallery.querySelector('.project-gallery__nav--prev');
-  const nextBtn = gallery.querySelector('.project-gallery__nav--next');
-  const currentSpan = gallery.querySelector('.project-gallery__current');
-  
-  if (!container || !image || !prevBtn || !nextBtn || !currentSpan) return;
-  
-  let currentIndex = 0;
-  
-  const updateImage = (): void => {
-    image.src = images[currentIndex];
-    image.alt = `Screenshot ${currentIndex + 1}`;
-    currentSpan.textContent = `${currentIndex + 1}`;
-  };
-  
-  const showPrev = (): void => {
-    currentIndex = (currentIndex - 1 + images.length) % images.length;
-    updateImage();
-  };
-  
-  const showNext = (): void => {
-    currentIndex = (currentIndex + 1) % images.length;
-    updateImage();
-  };
-  
-  // Button navigation
-  prevBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    showPrev();
-  });
-  
-  nextBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    showNext();
-  });
-  
-  // Swipe support
-  const swipeHandler = createSwipeHandler(showNext, showPrev);
-  container.addEventListener('touchstart', swipeHandler.handleTouchStart as EventListener, { passive: true });
-  container.addEventListener('touchend', swipeHandler.handleTouchEnd as EventListener, { passive: true });
-  
-  // Open lightbox on image click
-  image.addEventListener('click', () => {
-    createLightbox(images, currentIndex);
-  });
-}
+  const versionsData = gallery.getAttribute('data-versions');
+  if (!versionsData) return;
 
-/**
- * Toggles project card expansion state
- */
-function handleCardToggle(btn: Element): void {
-  const card = btn.closest('.project-card');
-  const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-  
-  btn.setAttribute('aria-expanded', (!isExpanded).toString());
-  card?.classList.toggle('is-expanded');
-}
+  const versions: GalleryVersion[] = JSON.parse(versionsData);
+  if (!versions.length) return;
 
-/**
- * Expands a project card
- */
-function expandCard(card: Element): void {
-  const toggleBtn = card.querySelector('.project-card__toggle');
-  if (!toggleBtn) return;
-  
-  const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-  if (!isExpanded) {
-    toggleBtn.setAttribute('aria-expanded', 'true');
-    card.classList.add('is-expanded');
-  }
-}
+  const title = gallery.getAttribute('data-title') || 'Project';
+  const grid = gallery.querySelector('.project-gallery__grid') as HTMLElement | null;
+  const versionBtns = Array.from(gallery.querySelectorAll<HTMLButtonElement>('.project-gallery__version-btn'));
 
-/**
- * Initializes all project card interactions
- */
-export function initProjectCards(): void {
-  // Toggle project card expansion via button
-  document.querySelectorAll('.project-card__toggle').forEach(btn => {
+  if (!grid) return;
+
+  let versionIndex = 0;
+
+  const renderGrid = (idx: number): void => {
+    const version = versions[idx];
+    if (!version || !version.images.length) return;
+
+    const preview = version.images.slice(0, MAX_PREVIEW_TILES);
+    const extraCount = Math.max(0, version.images.length - MAX_PREVIEW_TILES);
+
+    grid.setAttribute('data-count', String(preview.length));
+    grid.innerHTML = '';
+
+    preview.forEach((src, ti) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'project-gallery__tile';
+      if (preview.length === 3 && ti === 0) btn.classList.add('project-gallery__tile--wide');
+      btn.dataset.imageIndex = String(ti);
+      btn.setAttribute('aria-label', `Open ${title} (${version.label}) screenshot ${ti + 1}`);
+
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = `${title} (${version.label}) screenshot ${ti + 1}`;
+      img.className = 'project-gallery__thumb';
+      img.loading = 'lazy';
+      btn.appendChild(img);
+
+      if (ti === MAX_PREVIEW_TILES - 1 && extraCount > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'project-gallery__more';
+        badge.textContent = `+${extraCount}`;
+        btn.appendChild(badge);
+      }
+
+      grid.appendChild(btn);
+    });
+  };
+
+  grid.addEventListener('click', (e) => {
+    const tile = (e.target as HTMLElement).closest('.project-gallery__tile') as HTMLElement | null;
+    if (!tile) return;
+    const imageIndex = Number(tile.dataset.imageIndex) || 0;
+    const images = versions[versionIndex]?.images ?? [];
+    if (images.length) createLightbox(images, imageIndex);
+  });
+
+  versionBtns.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      handleCardToggle(btn);
+      const nextIdx = Number(btn.dataset.versionIndex);
+      if (Number.isNaN(nextIdx) || nextIdx === versionIndex || !versions[nextIdx]) return;
+      versionIndex = nextIdx;
+      versionBtns.forEach((b, i) => {
+        const active = i === versionIndex;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      renderGrid(versionIndex);
     });
   });
+}
 
-  // Expand card when clicking on card (but not on interactive elements)
-  document.querySelectorAll('.project-card').forEach(card => {
-    card.addEventListener('click', (e) => {
-      // Don't expand if clicking on interactive elements
-      const target = e.target as HTMLElement;
-      if (
-        target.closest('.project-card__toggle') ||
-        target.closest('a') ||
-        target.closest('button') ||
-        target.closest('.project-gallery__nav') ||
-        target.closest('.project-gallery__image')
-      ) {
-        return;
-      }
-      
-      expandCard(card);
-    });
-  });
-
-  // Initialize galleries
+/**
+ * Initializes all project card galleries
+ */
+export function initProjectCards(): void {
   document.querySelectorAll('.project-card__gallery').forEach(gallery => {
     initGallery(gallery as HTMLElement);
   });
 }
-

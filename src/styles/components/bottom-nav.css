@@ -176,7 +176,7 @@
 
 .bottom-nav__terminal:hover {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* Row break — invisible on desktop, forces 2nd row on mobile */

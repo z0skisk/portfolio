@@ -1,5 +1,10 @@
 // Project data - edit this file to add/update projects
 
+export interface ProjectGalleryVersion {
+  label: string;
+  images: string[];
+}
+
 export interface Project {
   title: string;
   period: string;
@@ -9,7 +14,7 @@ export interface Project {
     live?: string;
     source?: string;
   };
-  images: string[];
+  versions: ProjectGalleryVersion[];
 }
 
 export const projects: Project[] = [
@@ -25,7 +30,7 @@ export const projects: Project[] = [
     links: {
       source: 'https://github.com/z0skisk/oled-care'
     },
-    images: []
+    versions: []
   },
   {
     title: 'Vectorizer Search',
@@ -41,7 +46,7 @@ export const projects: Project[] = [
       { name: 'Docker', url: 'https://www.docker.com/' }
     ],
     links: {},
-    images: []
+    versions: []
   },
   {
     title: 'Little World Portfolio',
@@ -51,7 +56,7 @@ export const projects: Project[] = [
       { name: 'Astro', url: 'https://astro.build/' },
       { name: 'TypeScript', url: 'https://www.typescriptlang.org/' },
       { name: 'Resend', url: 'https://resend.com/' },
-      { name: 'Cloudflare Turnstile', url: 'https://www.cloudflare.com/products/turnstile/' },
+      { name: 'Turnstile', url: 'https://www.cloudflare.com/products/turnstile/' },
       { name: 'Vercel', url: 'https://vercel.com/' },
       { name: 'Docker', url: 'https://www.docker.com/' }
     ],
@@ -59,7 +64,30 @@ export const projects: Project[] = [
       live: 'https://zoskisk.vercel.app/',
       source: 'https://github.com/z0skisk/portfolio'
     },
-    images: []
+    versions: [
+      {
+        label: 'v2 (2026)',
+        images: [
+          '/assets/versions/v2/home-dark.png',
+          '/assets/versions/v2/home-light.png',
+          '/assets/versions/v2/projects-dark.png',
+          '/assets/versions/v2/blogs-dark.png',
+          '/assets/versions/v2/post-vi-dark.png',
+          '/assets/versions/v2/contact-dark.png',
+        ]
+      },
+      {
+        label: 'v1 (2025)',
+        images: [
+          '/assets/versions/v1/home-dark.png',
+          '/assets/versions/v1/home-light.png',
+          '/assets/versions/v1/projects-dark.png',
+          '/assets/versions/v1/blogs-dark.png',
+          '/assets/versions/v1/post-vi-dark.png',
+          '/assets/versions/v1/contact-dark.png',
+        ]
+      }
+    ]
   },
   {
     title: 'Pawnshop Management App',
@@ -74,10 +102,15 @@ export const projects: Project[] = [
     links: {
       source: 'https://github.com/z0skisk/QuanLyHopDong'
     },
-    images: [
-      '/assets/projects/pawnshop-app/1.png',
-      '/assets/projects/pawnshop-app/2.png',
-      '/assets/projects/pawnshop-app/3.png'
+    versions: [
+      {
+        label: 'v1',
+        images: [
+          '/assets/projects/pawnshop-app/1.png',
+          '/assets/projects/pawnshop-app/2.png',
+          '/assets/projects/pawnshop-app/3.png',
+        ]
+      }
     ]
   },
   {
@@ -92,7 +125,6 @@ export const projects: Project[] = [
     links: {
       source: 'https://github.com/z0skisk/coding-puzzles'
     },
-    images: []
+    versions: []
   }
 ];
-

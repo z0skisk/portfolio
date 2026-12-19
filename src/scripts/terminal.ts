@@ -325,7 +325,7 @@ export function initTerminal(): void {
         }
         if (currentDir === '/') {
           if (arg === 'skills.txt') appendLine(SKILLS);
-          else if (arg === 'interests.txt') appendLine('open-source · games · anime · gym · horror-films');
+          else if (arg === 'interests.txt') appendLine('open-source, games, anime, gym, horror-films');
           else if (arg === 'motto.txt') appendLine('Good things take time.');
           else if (arg === 'clock.exe') appendLine('hint: run ./clock.exe to execute', 'terminal-line--muted');
           else if (!arg) appendLine('usage: cat <file>', 'terminal-line--error');
@@ -351,7 +351,7 @@ export function initTerminal(): void {
         if (cacheStr) {
           try {
             const ev = JSON.parse(cacheStr).data?.pushEvent;
-            if (ev) { appendLine(`last push: ${ev.repoName} · ${timeAgo(new Date(ev.time))}`); appendLine(`  ${ev.message}`, 'terminal-line--muted'); appendLink('  → open repo', ev.repoUrl); }
+            if (ev) { appendLine(`last push: ${ev.repoName} / ${timeAgo(new Date(ev.time))}`); appendLine(`  ${ev.message}`, 'terminal-line--muted'); appendLink('  → open repo', ev.repoUrl); }
             else { appendLine('no push events in cache', 'terminal-line--muted'); appendLink(`→ github.com/${GH_USER}`, `https://github.com/${GH_USER}`); }
           } catch { appendLink(`→ github.com/${GH_USER}`, `https://github.com/${GH_USER}`); }
         } else {
@@ -359,7 +359,7 @@ export function initTerminal(): void {
           fetchRecentPushes(1)
             .then(([push]) => {
               if (push) {
-                appendLine(`last push: ${push.repoName} · ${timeAgo(new Date(push.time))}`);
+                appendLine(`last push: ${push.repoName} / ${timeAgo(new Date(push.time))}`);
                 appendLine(`  ${push.message}`, 'terminal-line--muted');
                 appendLink('  → open repo', push.repoUrl);
               } else appendLine('no recent push events found', 'terminal-line--muted');
@@ -375,7 +375,7 @@ export function initTerminal(): void {
           .then(pushes => {
             if (!pushes.length) appendLine('no recent push events', 'terminal-line--muted');
             else pushes.forEach(push => {
-              appendLine(`${push.repoName} · ${timeAgo(new Date(push.time))}`);
+              appendLine(`${push.repoName} / ${timeAgo(new Date(push.time))}`);
               appendLine(`  ${push.message}`, 'terminal-line--muted');
             });
             scrollToBottom();
@@ -515,6 +515,6 @@ export function initTerminal(): void {
   appendLine('$ cat motto.txt', 'terminal-line--command');
   appendLine('Good things take time.', 'terminal-line--output');
   appendLine('$ cat interests.txt', 'terminal-line--command');
-  appendLine('open-source · games · anime · gym · horror-films', 'terminal-line--output');
+  appendLine('open-source, games, anime, gym, horror-films', 'terminal-line--output');
   appendLine('', 'terminal-line--muted');
 }

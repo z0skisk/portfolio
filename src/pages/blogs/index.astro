@@ -60,30 +60,38 @@ function getSlugAndLangs(id: string, postsBySlug: Map<string, { en?: BlogPost; v
   currentPage="blogs"
 >
   <section class="blogs-page">
-    <div class="blogs__container">
-      <h1 class="blogs__intro">
-        Sharing some knowledge, funny things in tech, and more.
-        <a href="/rss.xml" class="blogs__rss-link" title="Subscribe to RSS feed">rss</a>
-      </h1>
+    <div class="container">
+      <header class="page-header">
+        <div class="page-header__top">
+          <div>
+            <p class="eyebrow">notes &amp; essays</p>
+            <h1 class="page-header__title">blogs</h1>
+            <div class="accent-bar"></div>
+          </div>
+          <a href="/rss.xml" class="btn btn--frame blogs__rss-link" title="Subscribe to RSS feed">rss ↗</a>
+        </div>
+        <p class="page-header__lead">Sharing some knowledge, funny things in tech, and more.</p>
+      </header>
       
-      <!-- Search box -->
-      <div class="blogs__search">
-        <input 
-          type="text" 
-          id="blog-search" 
-          class="blogs__search-input" 
-          placeholder="Search posts by title or tag..."
-          autocomplete="off"
-        />
-      </div>
-      
-      <!-- Tag filter -->
-      <div class="blogs__filters">
-        <span class="blogs__filter-label">Filter:</span>
-        <button class="pill is-active" data-filter="all">All</button>
-        {allTags.map(tag => (
-          <button class="pill" data-filter={tag}>{tag}</button>
-        ))}
+      <!-- Controls -->
+      <div class="blogs__controls">
+        <div class="blogs__search">
+          <input 
+            type="text" 
+            id="blog-search" 
+            class="blogs__search-input" 
+            placeholder="Search posts by title or tag..."
+            autocomplete="off"
+          />
+        </div>
+        
+        <div class="blogs__filters">
+          <span class="blogs__filter-label">Filter:</span>
+          <button class="pill is-active" data-filter="all">All</button>
+          {allTags.map(tag => (
+            <button class="pill" data-filter={tag}>{tag}</button>
+          ))}
+        </div>
       </div>
       
       <div id="blog-posts" class="blog-grid" data-blog-lang="en">

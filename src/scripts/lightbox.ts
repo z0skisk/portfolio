@@ -16,13 +16,23 @@ export function createLightbox(images: string[], initialIndex: number = 0): void
   const hasMultipleImages = images.length > 1;
   const cleanupFunctions: (() => void)[] = [];
   
+  const syncViewportMode = (): void => {
+    const viewport = lightbox.querySelector('.lightbox__viewport') as HTMLElement | null;
+    const img = lightbox.querySelector('.lightbox__image') as HTMLImageElement | null;
+    if (!viewport || !img || !img.naturalWidth || !img.naturalHeight) return;
+    const isTall = img.naturalHeight > img.naturalWidth * 1.25;
+    viewport.classList.toggle('lightbox__viewport--scroll', isTall);
+    if (isTall) viewport.scrollTop = 0;
+  };
+
   const updateImage = (): void => {
-    const img = lightbox.querySelector('.lightbox__image') as HTMLImageElement;
+    const img = lightbox.querySelector('.lightbox__image') as HTMLImageElement | null;
     const counter = lightbox.querySelector('.lightbox__counter');
     
     if (img) {
       img.src = images[currentIndex];
       img.alt = `Image ${currentIndex + 1} of ${images.length}`;
+      if (img.complete && img.naturalWidth > 0) syncViewportMode();
     }
     if (counter) {
       counter.textContent = `${currentIndex + 1} / ${images.length}`;
@@ -63,7 +73,9 @@ export function createLightbox(images: string[], initialIndex: number = 0): void
       <div class="lightbox__counter">${currentIndex + 1} / ${images.length}</div>
     ` : ''}
     <div class="lightbox__content">
-      <img src="${images[currentIndex]}" class="lightbox__image" alt="Image ${currentIndex + 1} of ${images.length}">
+      <div class="lightbox__viewport">
+        <img src="${images[currentIndex]}" class="lightbox__image" alt="Image ${currentIndex + 1} of ${images.length}">
+      </div>
       <div class="lightbox__bottom-bar">
         <div class="lightbox__bottom-bar__pill">
           <button class="lightbox__back btn btn--ghost btn--sm" aria-label="Back">back</button>
@@ -73,6 +85,12 @@ export function createLightbox(images: string[], initialIndex: number = 0): void
   `;
   
   document.body.appendChild(lightbox);
+
+  const initialImg = lightbox.querySelector('.lightbox__image') as HTMLImageElement | null;
+  if (initialImg) {
+    initialImg.addEventListener('load', syncViewportMode);
+    if (initialImg.complete && initialImg.naturalWidth > 0) syncViewportMode();
+  }
   
   // Setup navigation for multiple images
   if (hasMultipleImages) {

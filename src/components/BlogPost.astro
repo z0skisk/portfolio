@@ -4,7 +4,6 @@
  * Displays a single blog post with proper formatting
  */
 import BaseLayout from './BaseLayout.astro';
-import BottomNav from './BottomNav.astro';
 import '../styles/components/blog-post.css';
 
 interface Props {
@@ -33,7 +32,6 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
   description={description}
   keywords={tags.join(', ')}
   currentPage="blogs"
-  hideBottomNav={true}
   pageLang={lang}
   ogType="article"
   image={image}
@@ -51,8 +49,29 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
 >
   <article class="blog-post">
     <div class="blog-post__container">
+      <nav class="blog-post__topbar" aria-label="Article navigation">
+        <a href="/blogs" class="blog-post__back">← all posts</a>
+        <div class="blog-post__lang-switch" aria-label="Language switcher">
+          {lang === 'en' ? (
+            <span class="blog-post__lang-btn is-active" aria-current="true">EN</span>
+          ) : langs.includes('en') ? (
+            <a href={`/blogs/en/${slug}`} class="blog-post__lang-btn">EN</a>
+          ) : (
+            <span class="blog-post__lang-btn is-disabled">EN</span>
+          )}
+          {lang === 'vi' ? (
+            <span class="blog-post__lang-btn is-active" aria-current="true">VI</span>
+          ) : langs.includes('vi') ? (
+            <a href={`/blogs/vi/${slug}`} class="blog-post__lang-btn">VI</a>
+          ) : (
+            <span class="blog-post__lang-btn is-disabled">VI</span>
+          )}
+        </div>
+      </nav>
+
       <header class="blog-post__header">
         <h1 class="blog-post__title">{title}</h1>
+        <div class="accent-bar"></div>
         <div class="blog-post__meta">
           <time datetime={date.toISOString()}>{formattedDate}</time>
           {readingTime && <span class="blog-post__reading-time">{readingTime} min read</span>}
@@ -69,11 +88,13 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
       <div class="blog-post__content">
         <slot />
       </div>
+
+      <footer class="blog-post__footer">
+        <a href="/blogs" class="btn">← back to blogs</a>
+        <a href="#top" class="btn">↑ top</a>
+      </footer>
     </div>
   </article>
-  
-  <!-- Blog-specific bottom nav -->
-  <BottomNav variant="blog" lang={lang} slug={slug} langs={langs} />
 </BaseLayout>
 
 <script type="application/ld+json" is:inline set:html={JSON.stringify({

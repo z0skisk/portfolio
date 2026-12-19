@@ -9,6 +9,16 @@ export interface Push {
 
 // PushEvent payloads only carry the head sha, so each message needs its own request
 export async function fetchRecentPushes(limit: number): Promise<Push[]> {
+  try {
+    const apiRes = await fetch(`/api/github-activity?limit=${limit}`);
+    if (apiRes.ok) {
+      const data = await apiRes.json();
+      if (Array.isArray(data?.pushes)) return data.pushes;
+    }
+  } catch {
+    // fallback to direct GitHub API
+  }
+
   const res = await fetch(`https://api.github.com/users/${GH_USER}/events/public?per_page=15`);
   if (!res.ok) throw new Error('Failed to fetch events');
   const events: any[] = await res.json();

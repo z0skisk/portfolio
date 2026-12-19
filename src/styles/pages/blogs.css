@@ -1,46 +1,32 @@
-/* Blogs Page Styles */
+/* Blogs Page Styles — Editorial Grid */
 
 .blogs-page {
-  padding: var(--space-xl) 0 var(--space-3xl);
-}
-
-.blogs__container {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 var(--space-lg);
-}
-
-.blogs__intro {
-  font-size: var(--font-size-xl);
-  margin-bottom: var(--space-xl);
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
+  padding: clamp(2.5rem, 6vw, 4rem) 0 var(--space-3xl);
 }
 
 .blogs__rss-link {
-  font-size: var(--font-size-sm);
-  font-weight: 400;
-  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.blogs__rss-link:hover {
-  color: var(--accent);
-}
-
-.blogs__search {
-  margin-bottom: var(--space-lg);
+.blogs__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
 }
 
 .blogs__search-input {
   width: 100%;
-  padding: var(--space-sm) var(--space-lg);
-  font-size: var(--font-size-sm);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border);
+  border-radius: var(--border-radius);
+  color: var(--text-primary);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .blogs__search-input::placeholder {
@@ -50,44 +36,68 @@
 .blogs__search-input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .blogs__filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-xl);
+  gap: 0.45rem;
 }
 
 .blogs__filter-label {
-  font-size: var(--font-size-sm);
+  font-size: 0.85rem;
   color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 0.25rem;
 }
 
 .blogs__filters .pill {
   cursor: pointer;
-  border: none;
+  border: 1.5px solid var(--border);
+  border-radius: var(--border-radius);
+  background: transparent;
+  color: var(--text-secondary);
   font-family: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.65rem;
+}
+
+.blogs__filters .pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .blogs__filters .pill.is-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
+  font-weight: 600;
 }
 
 .blog-grid {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.blog-grid article:first-child:not(.is-hidden) {
+  grid-column: 1 / -1;
+  padding: var(--space-xl);
+}
+
+.blog-grid article:first-child:not(.is-hidden) .blog-card__title {
+  font-size: clamp(1.5rem, 3.2vw, 2.05rem);
 }
 
 .blogs__empty {
   text-align: center;
   color: var(--text-muted);
   padding: var(--space-2xl);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--border-radius);
 }
 
 .blog-grid article.is-hidden {
@@ -105,26 +115,27 @@
   align-items: center;
   gap: var(--space-sm);
   background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: var(--space-xs) var(--space-md);
+  border: 1.5px solid var(--border);
+  border-radius: var(--border-radius);
+  padding: 0.35rem 0.6rem;
 }
 
 .blogs__pagination-btn {
-  background: none;
-  border: none;
+  background: transparent;
+  border: 1px solid transparent;
   cursor: pointer;
   color: var(--text-primary);
   font-family: inherit;
   font-size: var(--font-size-base);
-  padding: var(--space-xs);
+  padding: 0.25rem 0.55rem;
   border-radius: 4px;
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
   line-height: 1;
 }
 
 .blogs__pagination-btn:hover:not(:disabled) {
   color: var(--accent);
+  border-color: var(--accent);
 }
 
 .blogs__pagination-btn:disabled {
@@ -133,10 +144,19 @@
 }
 
 .blogs__pagination-indicator {
-  font-size: var(--font-size-sm);
+  font-size: 0.9rem;
   color: var(--text-muted);
   min-width: 3.5rem;
   text-align: center;
   user-select: none;
 }
 
+@media (max-width: 640px) {
+  .blog-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blog-grid article:first-child:not(.is-hidden) {
+    padding: var(--space-lg);
+  }
+}

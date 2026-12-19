@@ -4,17 +4,16 @@ import '../styles/components/footer.css';
 
 <footer class="footer">
   <div class="footer__container">
-    <div class="footer__left">
-      <p class="footer__copy">© {new Date().getFullYear()} Khoa Ngo / ZSK</p>
-      <p class="footer__location">contact@zoskisk.com</p>
-      <p class="footer__location">Ho Chi Minh City, Vietnam</p>
-    </div>
+    <p class="footer__meta">
+      <span>Khoa Ngo, Ho Chi Minh City</span>
+    </p>
 
-    <div class="footer__right">
+    <div class="footer__links">
       <a href="https://github.com/z0skisk" target="_blank" rel="noopener" class="footer__link">github</a>
-      <a href="mailto:contact@zoskisk.com" class="footer__link">email</a>
-      <a href="tel:+84966346694" class="footer__link">phone</a>
-
+      <button type="button" class="footer__link footer__copy" data-copy="zoskisk" title="Copy Discord username: zoskisk">discord</button>
+      <button type="button" class="footer__link footer__copy" data-copy="contact@zoskisk.com" title="Copy email: contact@zoskisk.com">email</button>
+      <button type="button" class="footer__link footer__copy" data-copy="+84966346694" title="Copy phone: +84 966 346 694">phone</button>
+      <a href="/rss.xml" class="footer__link">rss</a>
     </div>
   </div>
 </footer>

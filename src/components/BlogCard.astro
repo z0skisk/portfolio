@@ -14,7 +14,7 @@ interface Props {
   readingTime?: number;
 }
 
-const { title, description, slug, lang, langs = [lang as 'en' | 'vi'], date, tags = [], 'data-tags': dataTags, isUpcoming = false, readingTime } = Astro.props;
+const { title, description, slug, lang, date, tags = [], 'data-tags': dataTags, isUpcoming = false, readingTime } = Astro.props;
 
 const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US', {
   year: 'numeric',
@@ -50,11 +50,6 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
   <div class="blog-card__meta">
     <span class="blog-card__date">{formattedDate}</span>
     {readingTime && <span class="blog-card__reading-time">{readingTime} min read</span>}
-    <span class="blog-card__lang">
-      <span class:list={[{ 'is-disabled': !langs.includes('en') }]}>EN</span>
-      {langs.includes('en') && langs.includes('vi') && ' / '}
-      <span class:list={[{ 'is-disabled': !langs.includes('vi') }]}>VI</span>
-    </span>
   </div>
 </article>
 

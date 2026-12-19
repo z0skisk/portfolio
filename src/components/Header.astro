@@ -1,8 +1,7 @@
 ---
 /**
  * Header Component
- * Shows greeting and clock with fun animations
- * Greeting changes based on current page
+ * Framed editorial top navigation bar with brand badge, nav links, terminal trigger, clock, and theme toggle.
  */
 import '../styles/components/header.css';
 
@@ -11,97 +10,110 @@ interface Props {
 }
 
 const { currentPage = '' } = Astro.props;
+
+const navLinks = [
+  { href: '/', label: 'home', key: 'home' },
+  { href: '/projects', label: 'projects', key: 'projects' },
+  { href: '/blogs', label: 'blogs', key: 'blogs' },
+  { href: '/contact', label: 'contact', key: 'contact' },
+];
 ---
 
 <header class="header" data-page={currentPage}>
   <div class="header__container">
-    <a href="/" class="header__greeting-link">
-      <div class="header__greeting" id="greeting-text"></div>
-    </a>
-    <span class="header__divider">•</span>
-    <span class="header__clock" id="header-clock">
-      <span class="header__clock-time">--:--</span>
-    </span>
+    <a href="/" class="header__brand">ZOSKISK</a>
+
+    <nav class="header__nav" aria-label="Main navigation">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          class:list={['header__link', { 'is-active': currentPage === link.key }]}
+          aria-current={currentPage === link.key ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header__actions">
+      <span class="header__clock" id="header-clock" title="Ho Chi Minh City, Vietnam">
+        <span class="header__clock-time">HCMC, VN / --:--</span>
+      </span>
+
+      <button
+        id="terminal-trigger"
+        class="header__term-btn"
+        type="button"
+        aria-label="Open terminal"
+        aria-expanded="false"
+        aria-controls="terminal-popup"
+      >&gt;_</button>
+
+      <button
+        id="theme-toggle"
+        class="header__theme-btn"
+        type="button"
+        aria-label="Toggle color theme"
+      >lights on</button>
+    </div>
   </div>
 </header>
 
 <script>
-  // Greetings by page
-  const greetingsByPage: Record<string, string[]> = {
-    home: [
-      "hi, i'm khoan",
-      "hey, i'm khoa", 
-      "hello, i'm zoskisk",
-      "yo, call me khoan",
-      "xin chào, mình là khoa",
-    ],
-    projects: [
-      "check out my work",
-      "here's what i built",
-      "some cool stuff below",
-      "projects i'm proud of",
-      "xem thử nè",
-    ],
-    blogs: [
-      "reading something?",
-      "hope you find this useful",
-      "welcome to my blog",
-      "enjoy the read!",
-      "need some help?",
-      "đọc gì đó à?",
-    ],
-    contact: [
-      "get in touch",
-      "say hello :)",
-      "drop me a line",
-      "let's connect",
-      "liên hệ thôi",
-    ],
-  };
+  import { forceRepaint } from '../scripts/utils/dom';
 
-  const defaultGreetings = [
-    "hi, i'm khoan",
-    "hey there!",
-    "welcome!",
-  ];
-  
-  const header = document.querySelector('.header');
-  const currentPage = header?.getAttribute('data-page') || '';
-  const greetings = greetingsByPage[currentPage] || defaultGreetings;
-  
-  const greetingEl = document.getElementById('greeting-text');
-  
-  // Animate text character by character
-  function animateText(text: string) {
-    if (!greetingEl) return;
-    greetingEl.innerHTML = '';
-    
-    [...text].forEach((char, i) => {
-      const span = document.createElement('span');
-      span.className = 'header__char';
-      span.textContent = char === ' ' ? '\u00A0' : char;
-      span.style.animationDelay = `${i * 0.05}s`;
-      greetingEl.appendChild(span);
-    });
-  }
-  
-  // Pick random greeting and animate
-  const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
-  animateText(randomGreeting);
-  
-  // Clock
+  // Live clock (HCMC, Vietnam)
   const clockTime = document.querySelector('.header__clock-time');
-  
   function updateClock() {
+    if (!clockTime) return;
     const now = new Date();
-    const hours = now.getHours();
-    const minutes = now.getMinutes().toString().padStart(2, '0');
-    const offset = -now.getTimezoneOffset() / 60;
-    const tzStr = `GMT${offset >= 0 ? '+' : ''}${offset}`;
-    
-    if (clockTime) clockTime.textContent = `${hours}:${minutes} ${tzStr}`;
+    const time = now.toLocaleTimeString('en-GB', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    clockTime.textContent = `HCMC, VN / ${time}`;
   }
-  
   updateClock();
   setInterval(updateClock, 60000);
+
+  // Theme toggle
+  const themeBtn = document.getElementById('theme-toggle');
+  function updateThemeLabel(): void {
+    if (!themeBtn) return;
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    themeBtn.textContent = isDark ? 'lights on' : 'lights off';
+  }
+
+  function toggleTheme(): void {
+    const current = document.documentElement.dataset.theme;
+    const next = current === 'dark' ? 'light' : 'dark';
+
+    const style = document.createElement('style');
+    style.textContent = '* { transition: none !important; }';
+    document.head.appendChild(style);
+
+    document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = next;
+    localStorage.setItem('theme', next);
+
+    updateThemeLabel();
+    forceRepaint();
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.head.removeChild(style);
+      });
+    });
+
+    window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+  }
+
+  updateThemeLabel();
+  new MutationObserver(updateThemeLabel).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  themeBtn?.addEventListener('click', toggleTheme);
 </script>

@@ -10,10 +10,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px;
+  padding: 14px 18px;
   background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--border-radius);
   color: var(--text-secondary);
 }
 
@@ -58,8 +58,8 @@
 
 .gh-activity__time {
   margin-left: auto;
-  font-size: 11px;
-  opacity: 0.6;
+  font-size: 0.8rem;
+  color: var(--text-muted);
   white-space: nowrap;
 }
 

@@ -1,225 +1,307 @@
 /* ============================================
-   Projects Page Styles
+   Projects Page Styles — Pure CSS Masonry + Stickers + Mini-Masonry Gallery
    ============================================ */
 
-/* Page Layout */
 .projects-page {
-  padding: var(--space-xl) 0 var(--space-3xl);
+  padding: clamp(2.5rem, 6vw, 4rem) 0 var(--space-3xl);
 }
 
-.projects__container {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 var(--space-lg);
-}
-
-.projects__intro {
-  font-size: var(--font-size-xl);
-  margin-bottom: var(--space-2xl);
-}
-
-.project-grid {
+.projects-layout {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: 16px;
+}
+
+.project-masonry {
+  column-count: 2;
+  column-gap: 16px;
 }
 
 /* ============================================
-   Project Card
+   Project Card (Tactile Solid Color Blocks)
    ============================================ */
 
 .project-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--border-radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
   padding: var(--space-lg);
-  transition: border-color var(--transition-fast);
-  cursor: pointer;
-}
-
-.project-card:hover {
-  border-color: var(--accent);
-}
-
-.project-card.is-expanded {
+  border-radius: 14px 10px 16px 8px / 8px 16px 10px 14px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 10px 24px -10px rgba(0, 0, 0, 0.28);
+  border: none;
   cursor: default;
+}
+
+.project-card--lead {
+  width: 100%;
+  padding: var(--space-xl);
+}
+
+.project-masonry .project-card {
+  display: inline-flex;
+  width: 100%;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin-bottom: 16px;
+  vertical-align: top;
 }
 
 /* Card Header */
 .project-card__header {
-  margin-bottom: var(--space-md);
-}
-
-.project-card__title-row {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-md);
+  flex-direction: column;
+  gap: 0.3rem;
 }
 
-.project-card__title-row h2 {
-  font-size: var(--font-size-lg);
+.project-card__header h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: inherit;
   margin: 0;
+}
+
+.project-card--lead .project-card__header h2 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
 }
 
 .project-card__period {
-  font-size: var(--font-size-sm);
-  color: var(--text-muted);
-}
-
-/* Toggle Button */
-.project-card__toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--border-radius);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.project-card__toggle svg {
-  width: 16px;
-  height: 16px;
-  transition: transform var(--transition-fast);
-}
-
-.project-card__toggle:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.project-card.is-expanded .project-card__toggle svg {
-  transform: rotate(180deg);
-}
-
-/* Card Content */
-.project-card__preview {
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-  margin: 0;
-}
-
-.project-card.is-expanded .project-card__preview {
-  display: none;
-}
-
-.project-card__content {
-  display: none;
-  margin-top: var(--space-md);
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--border);
-}
-
-.project-card.is-expanded .project-card__content {
-  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: inherit;
 }
 
 .project-card__description {
-  color: var(--text-secondary);
-  margin-bottom: var(--space-md);
-}
-
-/* Tech Stack & Links */
-.project-card__tech {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  list-style: none;
-  padding: 0;
-  margin-bottom: var(--space-md);
-}
-
-.project-card__links {
-  display: flex;
-  gap: var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: inherit;
+  margin: 0;
+  max-width: 72ch;
 }
 
 /* ============================================
-   Image Gallery
+   Tech Stack — Paper Stickers
+   ============================================ */
+
+.project-card__tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  list-style: none;
+  padding: 2px 0;
+  margin: 0;
+}
+
+.project-card__tech li {
+  margin: 0;
+  color: inherit;
+  transition: transform var(--transition-fast);
+}
+
+.project-card__tech li:nth-child(odd)  { transform: rotate(-1.2deg); }
+.project-card__tech li:nth-child(even) { transform: rotate(1deg); }
+.project-card__tech li:nth-child(3n)   { transform: rotate(-0.5deg); }
+.project-card__tech li:hover           { transform: rotate(0deg) translateY(-2px); }
+
+.project-card .project-card__tech a.pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: color-mix(in srgb, #fffaf4 68%, var(--card-bg));
+  color: var(--card-fg);
+  border: 1.5px solid var(--card-fg);
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 var(--card-fg);
+  padding: 0.24rem 0.6rem;
+  text-decoration: none;
+}
+
+.project-card .project-card__tech a.pill:hover {
+  background: color-mix(in srgb, #fffaf4 86%, var(--card-bg));
+  color: var(--card-fg);
+  border-color: var(--card-fg);
+  text-decoration: none;
+}
+
+.project-card .project-card__tech a.pill:focus-visible,
+.project-card__cta:focus-visible,
+.project-gallery__version-btn:focus-visible,
+.project-gallery__tile:focus-visible {
+  outline: 2.5px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* ============================================
+   Action Links — Distinct from Stickers
+   ============================================ */
+
+.project-card__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.15rem;
+}
+
+.project-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.project-card__cta--primary {
+  background: var(--card-fg);
+  color: var(--card-bg);
+  border: 1.5px solid var(--card-fg);
+  border-radius: 5px;
+  padding: 0.45rem 0.95rem;
+}
+
+.project-card__cta--primary:hover {
+  color: var(--card-bg);
+  transform: translateY(-2px);
+  opacity: 0.92;
+  text-decoration: none;
+}
+
+.project-card__cta--secondary {
+  background: transparent;
+  color: var(--card-fg);
+  border: none;
+  border-bottom: 2px solid currentColor;
+  padding: 0.2rem 0;
+  border-radius: 0;
+}
+
+.project-card__cta--secondary:hover {
+  color: var(--card-fg);
+  opacity: 0.8;
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+/* ============================================
+   Mini-Masonry 2-Column Gallery (Borderless)
    ============================================ */
 
 .project-card__gallery {
-  margin-bottom: var(--space-md);
+  margin: 0;
 }
 
-.project-gallery__container {
+.project-gallery__versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: var(--space-sm);
+}
+
+.project-gallery__version-btn {
+  padding: 0.22rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  color: inherit;
+  background: transparent;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.project-gallery__version-btn:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  color: inherit;
+  border-color: currentColor;
+}
+
+.project-gallery__version-btn.is-active {
+  background: var(--card-fg);
+  color: var(--card-bg);
+  border-color: var(--card-fg);
+}
+
+.project-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.project-gallery__grid[data-count="1"] {
+  grid-template-columns: 1fr;
+}
+
+.project-gallery__tile {
   position: relative;
+  display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--border-radius);
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
   overflow: hidden;
-  background: var(--bg-tertiary);
+  cursor: pointer;
+  aspect-ratio: 16 / 10;
 }
 
-.project-gallery__image {
+.project-gallery__tile:hover {
+  background: transparent;
+  border: none;
+}
+
+.project-gallery__tile--wide {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+}
+
+.project-gallery__thumb {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  cursor: pointer;
-  transition: opacity var(--transition-fast);
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 6px;
+  transition: transform 0.2s ease;
 }
 
-/* Gallery Navigation */
-.project-gallery__nav {
+.project-gallery__tile:hover .project-gallery__thumb {
+  transform: scale(1.03);
+}
+
+.project-gallery__more {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  border: none;
-  border-radius: 50%;
-  color: white;
-  cursor: pointer;
-  opacity: 0.8;
-  transition: opacity var(--transition-fast), background var(--transition-fast);
-  z-index: 10;
+  background: rgba(18, 9, 24, 0.62);
+  color: #ffe9dc;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.65rem;
+  letter-spacing: -0.02em;
+  backdrop-filter: blur(1px);
 }
 
-.project-gallery__nav svg {
-  width: 20px;
-  height: 20px;
-}
+/* Responsive */
+@media (max-width: 640px) {
+  .project-masonry {
+    column-count: 1;
+  }
 
-.project-gallery__nav:hover {
-  background: rgba(0, 0, 0, 0.7);
-  opacity: 1;
+  .project-card,
+  .project-card--lead {
+    padding: var(--space-lg);
+  }
 }
-
-.project-gallery__nav--prev {
-  left: 10px;
-}
-
-.project-gallery__nav--next {
-  right: 10px;
-}
-
-.project-gallery__container:hover .project-gallery__nav {
-  opacity: 1;
-}
-
-/* Gallery Counter */
-.project-gallery__counter {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  margin-top: var(--space-sm);
-  font-size: var(--font-size-sm);
-  color: var(--text-muted);
-}
-
-.project-gallery__current {
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-/* Lightbox styles are in global.css */

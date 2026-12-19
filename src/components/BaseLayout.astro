@@ -1,7 +1,6 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import BottomNav from '../components/BottomNav.astro';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import Terminal from './Terminal.astro';
@@ -18,8 +17,6 @@ interface Props {
   imageHeight?: number;
   currentPage?: string;
   themeColor?: string;
-  /** Hide the default bottom nav (for pages with custom nav like blog posts) */
-  hideBottomNav?: boolean;
   /** Page language for html[lang] and og:locale (default: 'en') */
   pageLang?: 'en' | 'vi';
   /** Open Graph type (default: 'website', use 'article' for blog posts) */
@@ -37,8 +34,7 @@ const {
   imageWidth = 1200,
   imageHeight = 630,
   currentPage = '',
-  themeColor = '#000000',
-  hideBottomNav = false,
+  themeColor = '#21112b',
   pageLang = 'en',
   ogType = 'website',
   alternateLinks = []
@@ -106,6 +102,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <SpeedInsights />
   
   <!-- Fonts preload -->
+  <link rel="preload" href="/fonts/BeVietnamPro-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/Fraunces-Black-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/JetBrainsMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
   
@@ -142,24 +140,18 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   )}
 </head>
 <body>
-  <canvas id="grid-canvas" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;"></canvas>
   <Header currentPage={currentPage} />
   
-  <main>
+  <main id="top">
     <slot />
   </main>
   
   <Footer />
-  
-  {!hideBottomNav && <BottomNav currentPage={currentPage} variant="main" />}
   <Terminal />
+
   <script>
-    import { initGridCanvas } from '../scripts/grid-canvas';
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initGridCanvas);
-    } else {
-      initGridCanvas();
-    }
+    import { initCopyButtons } from '../scripts/copy-button';
+    initCopyButtons();
   </script>
 </body>
 </html>
@@ -173,12 +165,5 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   
   main {
     flex: 1;
-    padding-bottom: 80px; /* Space for bottom nav */
-  }
-  
-  @media (max-width: 500px) {
-    main {
-      padding-bottom: 30px;
-    }
   }
 </style>

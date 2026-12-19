@@ -1,8 +1,11 @@
 ---
 import BaseLayout from "../components/BaseLayout.astro";
-import { getEntry, render } from "astro:content";
+import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
 import { marked } from "marked";
 import GithubStats from "../components/GithubStats.astro";
+import { projects } from "../content/projects";
+import { games } from "../content/shelf";
+import { getReadingTime } from "../scripts/utils/reading-time";
 import "../styles/pages/home.css";
 
 const aboutEntry = await getEntry("home", "about");
@@ -13,53 +16,35 @@ const { Content: InterestsContent } = interestsEntry
   ? await render(interestsEntry)
   : { Content: null };
 
+const featuredProjects = projects.slice(0, 3);
+
+// Latest 3 EN blog posts for home preview
+type BlogPost = CollectionEntry<'blogs'>;
+const allPostsRaw = await getCollection('blogs');
+const postsBySlug = new Map<string, { en?: BlogPost; vi?: BlogPost }>();
+allPostsRaw.forEach((post: BlogPost) => {
+  const slug = post.id.split('/')[0];
+  const lang = post.id.endsWith('/en.md') ? 'en' : 'vi';
+  if (!postsBySlug.has(slug)) postsBySlug.set(slug, {});
+  postsBySlug.get(slug)![lang] = post;
+});
+const latestBlogs = Array.from(postsBySlug.entries())
+  .filter(([, group]) => group.en)
+  .map(([slug, group]) => ({
+    slug,
+    post: group.en!,
+    readingTime: getReadingTime(group.en!.body),
+  }))
+  .sort((a, b) => new Date(b.post.data.date).getTime() - new Date(a.post.data.date).getTime())
+  .slice(0, 3);
+
+function formatShortDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
+}
+
 function parseMarkdown(text: string): string {
   return marked.parseInline(text) as string;
 }
-
-const CAT_ART = `               ⢀⡞⠳⣄⣀⣀⣀⣠⠞⢷⡀
-               ⣸⠟⠋⠁      ⠈⠙⠻⣇    ⣀
-             ⡾⠁⢰⣿⡆  ⣀  ⢰⣽⡆⠈⢧⢰⠛⡇
-           ⣸⢷⠶⠒⠉  ⠒⠭⠒  ⠉⠒⢶⠾⣏⡼⠃
-           ⣿⠶⣤⣀⣀          ⣀⣀⣤⠶⡟⠁
-           ⢸    ⠈⠉⠉⠙⠛⠛⠉⠉⠁    ⣏⣉⡙⣆
-           ⠘⡆                      ⢸⠃  ⢹⢸
-             ⣇                      ⢸⢀⡴⢣⠇
-             ⢸                      ⣸⠭⠔⠁
-             ⠸⣆⣀              ⣀⣰⠇
-                 ⠉⠙⠓⠒⠒⠒⠚⠋⠉`;
-
-const PLANE_ART = `⠀⠀⠀⣖⠲⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⠉⡇⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠸⡆⠹⡀⣠⢤⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡏⠀⡧⢤⡄⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⡧⢄⣹⣅⣜⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⠁⠀⢹⠚⠃⠀⠀⠀⠀⠀
-⠀⣀⠴⢒⣉⡹⣶⣤⣀⡉⠉⠒⠒⠒⠤⠤⣀⣀⣀⠇⠀⠀⢸⠠⣄⠀⠀⠀⠀⠀
-⠀⠈⠉⠁⠀⠀⠀⠉⠒⠯⣟⣲⠦⣤⣀⡀⠀⠀⠈⠉⠉⠉⠛⠒⠻⢥⣀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⣲⡬⠭⠿⢷⣦⣤⢄⣀⠀⠀⠚⠛⠛⠓⢦⡀
-⠀⠀⠀⠀⠀⠀⠀⢀⣀⠤⠴⠚⠉⠁⠀⠀⠀⠀⣀⣉⡽⣕⣯⡉⠉⠉⠑⢒⣒⡾
-⠀⠀⣀⡠⠴⠒⠉⠉⠀⢀⣀⣀⠤⡤⢶⣶⣋⠉⠉⠀⠀⠀⠈⠉⠉⠉⠉⠉⠁⠀
-⣖⣉⣁⣠⠤⠶⡶⡶⢍⡉⠀⠀⠀⠙⠒⠯⠜⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠁⠀⠀⠀⠀⠑⢦⣯⠇`;
-
-const ASCII_ARTS = [
-  {
-    id: 'cat',
-    label: 'cat',
-    caption: 'cat',
-    art: CAT_ART
-  },
-  {
-    id: 'plane',
-    label: 'plane',
-    caption: 'shipping code',
-    art: PLANE_ART
-  },
-  {
-    id: 'portfolio',
-    label: 'portfolio',
-    caption: 'this page',
-    art: `  .---------.\n  | khoango |\n  |---------|\n  |projects |\n  |blogs    |\n  |contact  |\n  '---------'`
-  },
-];
 ---
 
 <BaseLayout
@@ -69,59 +54,133 @@ const ASCII_ARTS = [
   currentPage="home"
 >
   <section class="hero">
-    <!-- Corner: left -->
-    <div class="hero__corner hero__corner--left">
-      <span>zoskisk.com</span>
-      <span>/ home / VN</span>
-      <span>remote @ PhuQuocDevs</span>
-      <span>available for outsource</span>
-    </div>
-
-    <!-- Corner: right -->
-    <div class="hero__corner hero__corner--right">
-      <span>v1.0.0</span>
-      <span>mood: caffeinated</span>
-    </div>
-
-    <div class="hero__container">
-      <!-- Left: ASCII panel -->
-      <div class="hero__ascii-panel">
-        <div class="hero__ascii-stack">
-          {ASCII_ARTS.map((item, i) => (
-            <pre
-              class:list={['hero__ascii-art', { 'is-active': i === 0 }]}
-              data-index={i}
-              data-id={item.id}
-              set:text={item.art}
-            ></pre>
-          ))}
-        </div>
-        <div class="hero__ascii-dots">
-          {ASCII_ARTS.map((item, i) => (
-            <button
-              class:list={['hero__ascii-dot', { 'is-active': i === 0 }]}
-              data-index={i}
-              type="button"
-              aria-label={`Switch to ${item.label}`}
-            >{item.caption}</button>
-          ))}
-        </div>
+    <div class="container">
+      <div class="hero__eyebrow">
+        <p class="eyebrow">Web Developer</p>
+        <p class="eyebrow hero__location">Ho Chi Minh City, Vietnam</p>
       </div>
-
-      <!-- Right: content -->
-      <div class="hero__content">
-        <p class="hero__comment">// hello world</p>
-        <h1 id="hero-title" class="is-typing">Hi there,&#10;I'm Khoa Ngo.</h1>
-        <p class="hero__tagline">Good things take time.</p>
-        <p class="hero__terminal-hint">press <kbd>`</kbd> or <span>&gt;_</span> to explore · press <kbd>z</kbd> to open nav</p>
-        <button id="scroll-to-about" class="btn"> ↓ my story </button>
+      <h1 id="hero-title" class="hero__title is-typing">Hi there,&#10;I'm Khoa.</h1>
+      <p class="hero__lead">
+        I build for the web, <span class="scribble-under">self-host everything at zoskisk.com</span>, and ship small tools. Good things take time.
+      </p>
+      <div class="hero__actions">
+        <a href="/projects" class="btn btn--primary">view projects →</a>
+        <a href="/contact" class="btn btn--frame">say hi</a>
+        <span class="hero__hint">press <kbd>`</kbd> for terminal</span>
       </div>
     </div>
   </section>
 
+  <section id="featured-projects" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">stuff i made</p>
+          <h2 class="section-head__title">projects</h2>
+          <div class="accent-bar"></div>
+        </div>
+        <a href="/projects" class="section-head__link">all {projects.length} projects →</a>
+      </div>
+
+      <div class="featured-grid">
+        {featuredProjects.map((project, i) => (
+          <article class:list={['featured-card', `block--${i === 0 ? 'pink' : i === 1 ? 'amber' : 'mint'}`, { 'featured-card--lead': i === 0 }]}>
+            <div class="featured-card__top">
+              <span class="featured-card__period">{project.period}</span>
+              <h3 class="featured-card__title">{project.title}</h3>
+            </div>
+            <p class="featured-card__desc">{project.description}</p>
+            <div class="featured-card__footer">
+              <ul class="featured-card__tech" aria-label={`${project.title} tech stack`}>
+                {project.tech.slice(0, i === 0 ? 5 : 4).map((tech) => (
+                  <li class="featured-card__tag">{tech.name}</li>
+                ))}
+              </ul>
+              {(project.links.live || project.links.source) && (
+                <div class="featured-card__links">
+                  {project.links.live && (
+                    <a href={project.links.live} target="_blank" rel="noopener" class="featured-card__link featured-card__link--primary">
+                      Live Demo ↗
+                    </a>
+                  )}
+                  {project.links.source && (
+                    <a
+                      href={project.links.source}
+                      target="_blank"
+                      rel="noopener"
+                      class:list={[
+                        'featured-card__link',
+                        project.links.live ? 'featured-card__link--secondary' : 'featured-card__link--primary',
+                      ]}
+                    >
+                      Source ↗
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <script is:inline>
+        (function () {
+          var palette = ['pink', 'amber', 'mint', 'lavender', 'coral', 'cream'];
+          var pool = palette.slice();
+          for (var i = pool.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+          }
+          var cards = document.querySelectorAll('.featured-grid .featured-card');
+          cards.forEach(function (card, idx) {
+            palette.forEach(function (c) { card.classList.remove('block--' + c); });
+            card.classList.add('block--' + pool[idx % pool.length]);
+          });
+        })();
+      </script>
+    </div>
+  </section>
+
+  <section id="latest-blogs" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">notes &amp; essays</p>
+          <h2 class="section-head__title">latest writing</h2>
+          <div class="accent-bar"></div>
+        </div>
+        <a href="/blogs" class="section-head__link">all posts →</a>
+      </div>
+
+      <ul class="home-blogs" aria-label="Latest blog posts">
+        {latestBlogs.map(({ slug, post, readingTime }) => (
+          <li class="home-blogs__item">
+            <a href={`/blogs/en/${slug}`} class="home-blogs__link">
+              <div class="home-blogs__main">
+                <h3 class="home-blogs__title">{post.data.title}</h3>
+                <p class="home-blogs__desc">{post.data.description}</p>
+              </div>
+              <div class="home-blogs__meta">
+                <span>{formatShortDate(post.data.date)}</span>
+                <span>{readingTime} min read</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
   <section id="about" class="section">
-    <div class="section__container">
-      <h2 class="section__title">about</h2>
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">so far</p>
+          <h2 class="section-head__title">timeline</h2>
+          <div class="accent-bar"></div>
+        </div>
+      </div>
+
       <ul class="timeline" aria-label="Timeline of my story">
         {
           timeline.map((item: { year: string; text: string }) => (
@@ -135,24 +194,125 @@ const ASCII_ARTS = [
     </div>
   </section>
 
-  <section class="section">
-    <div class="section__container">
-      <h2 class="section__title">interests</h2>
-      <div class="interests">
+  <section id="interests" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">also</p>
+          <h2 class="section-head__title">interests</h2>
+          <div class="accent-bar"></div>
+        </div>
+      </div>
+
+      <div class="interests-panel">
         {InterestsContent && <InterestsContent />}
       </div>
     </div>
   </section>
 
+  <section id="games" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">favourites</p>
+          <h2 class="section-head__title">games</h2>
+          <div class="accent-bar"></div>
+        </div>
+        <span class="section-head__hint">click a cover for notes</span>
+      </div>
+
+      <ul class="shelf-grid" aria-label="Favourite games">
+        {games.map((game, i) => (
+          <li class="shelf-card">
+            <button
+              type="button"
+              class="shelf-card__btn"
+              data-shelf-index={i}
+              aria-label={`Read note about ${game.title}`}
+            >
+              <div class="shelf-card__frame">
+                <img
+                  src={game.cover}
+                  alt={`${game.title} cover`}
+                  class="shelf-card__img"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="shelf-card__meta">
+                <span class="shelf-card__title">{game.title}</span>
+                <span class="shelf-card__year">{game.year}</span>
+              </div>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div id="shelf-modal" class="shelf-modal" hidden role="dialog" aria-modal="true" aria-labelledby="shelf-modal-title">
+    <div class="shelf-modal__backdrop" data-shelf-close></div>
+    <div class="shelf-modal__dialog">
+      <button type="button" class="shelf-modal__close" data-shelf-close aria-label="Close">×</button>
+      <div class="shelf-modal__media">
+        <img id="shelf-modal-img" class="shelf-modal__img" src="" alt="" />
+      </div>
+      <div class="shelf-modal__body">
+        <p id="shelf-modal-eyebrow" class="eyebrow"></p>
+        <h3 id="shelf-modal-title" class="shelf-modal__title"></h3>
+        <p id="shelf-modal-year" class="shelf-modal__year"></p>
+        <p id="shelf-modal-note" class="shelf-modal__note"></p>
+        <div class="shelf-modal__nav">
+          <button type="button" id="shelf-modal-prev" class="btn btn--frame">← prev</button>
+          <button type="button" id="shelf-modal-next" class="btn btn--frame">next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script id="shelf-data" type="application/json" is:inline set:html={JSON.stringify(games)} />
+
   <section id="github-activity-section" class="section" style="display: none;">
-    <div class="section__container">
-      <h2 class="section__title">github</h2>
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">recent push</p>
+          <h2 class="section-head__title">github</h2>
+          <div class="accent-bar"></div>
+        </div>
+      </div>
       <GithubStats />
     </div>
   </section>
 
-  <section id="contact" class="section">
-    <div class="section__container">
+  <section id="say-hi" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">if you want,</p>
+          <h2 class="section-head__title">say hi.</h2>
+          <div class="accent-bar"></div>
+        </div>
+      </div>
+
+      <p class="say-hi__lead">
+        Have a project, question, or just want to talk code? Drop me a note.
+      </p>
+      <div class="say-hi__actions">
+        <a href="/contact" class="btn btn--primary">open contact page →</a>
+        <button type="button" class="btn btn--frame btn--icon" data-copy="zoskisk" aria-label="Copy Discord username zoskisk" title="Copy Discord username: zoskisk">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <span class="copy-status">discord</span>
+        </button>
+        <a href="https://github.com/z0skisk" target="_blank" rel="noopener" class="btn btn--icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>github</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--end">
+    <div class="container">
       <p id="end-text" class="section__end text-muted"></p>
     </div>
   </section>
@@ -183,35 +343,7 @@ const ASCII_ARTS = [
 />
 
 <script>
-  // ── ASCII art switcher ─────────────────────────────────────────────────────
-  const arts = document.querySelectorAll<HTMLElement>('.hero__ascii-art');
-  const dots = document.querySelectorAll<HTMLButtonElement>('.hero__ascii-dot');
-  const stack = document.querySelector<HTMLElement>('.hero__ascii-stack');
-
-  function switchArt(next: number): void {
-    arts.forEach(a => a.classList.remove('is-active'));
-    dots.forEach(d => d.classList.remove('is-active'));
-    arts[next]?.classList.add('is-active');
-    dots[next]?.classList.add('is-active');
-  }
-
-  dots.forEach((dot, i) => dot.addEventListener('click', (e) => { e.stopPropagation(); switchArt(i); }));
-
-  stack?.addEventListener('click', () => {
-    const cur = [...arts].findIndex(a => a.classList.contains('is-active'));
-    switchArt((cur + 1) % arts.length);
-  });
-
-  let swipeStartX = 0;
-  stack?.addEventListener('touchstart', (e) => { swipeStartX = e.touches[0].clientX; }, { passive: true });
-  stack?.addEventListener('touchend', (e) => {
-    const diff = swipeStartX - e.changedTouches[0].clientX;
-    if (Math.abs(diff) < 40) return;
-    const cur = [...arts].findIndex(a => a.classList.contains('is-active'));
-    switchArt(diff > 0 ? (cur + 1) % arts.length : (cur - 1 + arts.length) % arts.length);
-  }, { passive: true });
-
-  // ── Typewriter for hero title (looping) ──────────────────────────────────
+  // Typewriter for hero title (looping)
   const heroTitle = document.getElementById('hero-title') as HTMLElement | null;
   if (heroTitle) {
     const prefix = "Hi there,\nI'm ";
@@ -248,17 +380,7 @@ const ASCII_ARTS = [
     setTimeout(typeLoop, 600);
   }
 
-  // ── Scroll to about ────────────────────────────────────────────────────────
-  const scrollButton = document.getElementById("scroll-to-about");
-  const aboutSection = document.getElementById("about");
-  if (scrollButton && aboutSection) {
-    scrollButton.addEventListener("click", () => {
-      const offset = aboutSection.getBoundingClientRect().top + window.pageYOffset - 60;
-      window.scrollTo({ top: offset, behavior: "smooth" });
-    });
-  }
-
-  // ── End text typing ────────────────────────────────────────────────────────
+  // End text typing
   const FULL_TEXT = "endl... that's all for now.";
   const endText = document.getElementById("end-text");
   let hasTyped = false;
@@ -292,6 +414,85 @@ const ASCII_ARTS = [
       { rootMargin: "-100px 0px" },
     );
     observer.observe(endText);
+  }
+
+  // Games shelf detail modal
+  interface ShelfGame {
+    title: string;
+    year: string;
+    cover: string;
+    note: string;
+  }
+
+  const shelfDataEl = document.getElementById('shelf-data');
+  const shelfModal = document.getElementById('shelf-modal') as HTMLElement | null;
+  if (shelfDataEl && shelfModal) {
+    const items = JSON.parse(shelfDataEl.textContent || '[]') as ShelfGame[];
+    const imgEl = document.getElementById('shelf-modal-img') as HTMLImageElement | null;
+    const eyebrowEl = document.getElementById('shelf-modal-eyebrow');
+    const titleEl = document.getElementById('shelf-modal-title');
+    const yearEl = document.getElementById('shelf-modal-year');
+    const noteEl = document.getElementById('shelf-modal-note');
+    const prevBtn = document.getElementById('shelf-modal-prev');
+    const nextBtn = document.getElementById('shelf-modal-next');
+    const closeBtn = shelfModal.querySelector('.shelf-modal__close') as HTMLButtonElement | null;
+
+    let currentIdx = 0;
+    let lastTrigger: HTMLElement | null = null;
+
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    function renderModal(idx: number) {
+      if (!items.length) return;
+      currentIdx = (idx + items.length) % items.length;
+      const item = items[currentIdx];
+      if (imgEl) {
+        imgEl.src = item.cover;
+        imgEl.alt = `${item.title} cover`;
+      }
+      if (eyebrowEl) eyebrowEl.textContent = `games / ${pad(currentIdx + 1)} of ${pad(items.length)}`;
+      if (titleEl) titleEl.textContent = item.title;
+      if (yearEl) yearEl.textContent = item.year;
+      if (noteEl) noteEl.textContent = item.note;
+    }
+
+    function openModal(idx: number, trigger: HTMLElement | null) {
+      lastTrigger = trigger;
+      renderModal(idx);
+      shelfModal!.hidden = false;
+      shelfModal!.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      closeBtn?.focus();
+    }
+
+    function closeModal() {
+      if (shelfModal!.hidden) return;
+      shelfModal!.classList.remove('is-open');
+      shelfModal!.hidden = true;
+      document.body.style.overflow = '';
+      lastTrigger?.focus();
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-shelf-index]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-shelf-index') ?? '0');
+        openModal(idx, btn);
+      });
+    });
+
+    shelfModal.querySelectorAll('[data-shelf-close]').forEach((el) => {
+      el.addEventListener('click', closeModal);
+    });
+
+    prevBtn?.addEventListener('click', () => renderModal(currentIdx - 1));
+    nextBtn?.addEventListener('click', () => renderModal(currentIdx + 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (shelfModal.hidden) return;
+      if (e.key === 'Escape') closeModal();
+      else if (e.key === 'ArrowLeft') renderModal(currentIdx - 1);
+      else if (e.key === 'ArrowRight') renderModal(currentIdx + 1);
+    });
   }
 </script>
 

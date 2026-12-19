@@ -35,9 +35,7 @@ export function fixShikiCodeBlocks(containerSelector?: string): void {
     });
     
     // Set background color
-    const bgColor = isPlaintext 
-      ? (isDark ? '#0f0f0f' : '#f8f8f8')
-      : (isDark ? '#0d0d0d' : '#f4f4f4');
+    const bgColor = isPlaintext ? 'var(--code-output-bg)' : 'var(--code-bg)';
     
     pre.style.setProperty('background-color', bgColor, 'important');
     pre.style.setProperty('background', bgColor, 'important');
