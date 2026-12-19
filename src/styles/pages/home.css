@@ -817,12 +817,14 @@
   margin: var(--space-sm) 0 var(--space-md);
 }
 
-.shelf-modal__nav {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  margin-top: auto;
-  flex-wrap: wrap;
+.shelf-modal__scroll-hint {
+  margin: auto 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--text-muted);
+  opacity: 0.8;
+  user-select: none;
 }
 
 .shelf-modal__swipe-hint {
@@ -880,7 +882,7 @@
     display: inline-flex;
   }
 
-  .shelf-modal__nav {
+  .shelf-modal__scroll-hint {
     display: none;
   }
 
@@ -888,7 +890,9 @@
     display: block;
     font-family: var(--font-mono);
     font-size: 0.72rem;
+    font-style: italic;
     color: var(--text-muted);
+    opacity: 0.8;
     margin: 0;
     text-align: center;
   }

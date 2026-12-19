@@ -278,10 +278,7 @@ function parseMarkdown(text: string): string {
       <div class="shelf-modal__body">
         <h3 id="shelf-modal-title" class="shelf-modal__title"></h3>
         <p id="shelf-modal-note" class="shelf-modal__note"></p>
-        <div class="shelf-modal__nav">
-          <button type="button" id="shelf-modal-prev" class="btn btn--frame">← prev</button>
-          <button type="button" id="shelf-modal-next" class="btn btn--frame">next →</button>
-        </div>
+        <p class="shelf-modal__scroll-hint">scroll to next</p>
         <p class="shelf-modal__swipe-hint">swipe left or right</p>
       </div>
     </div>
@@ -433,14 +430,13 @@ function parseMarkdown(text: string): string {
     const imgEl = document.getElementById('shelf-modal-img') as HTMLImageElement | null;
     const titleEl = document.getElementById('shelf-modal-title');
     const noteEl = document.getElementById('shelf-modal-note');
-    const prevBtn = document.getElementById('shelf-modal-prev');
-    const nextBtn = document.getElementById('shelf-modal-next');
     const closeBtn = shelfModal.querySelector('.shelf-modal__close') as HTMLButtonElement | null;
 
     let currentIdx = 0;
     let lastTrigger: HTMLElement | null = null;
     let touchStartX = 0;
     let touchStartY = 0;
+    let wheelLockUntil = 0;
 
     function renderModal(idx: number) {
       if (!items.length) return;
@@ -486,8 +482,16 @@ function parseMarkdown(text: string): string {
       el.addEventListener('click', closeModal);
     });
 
-    prevBtn?.addEventListener('click', () => renderModal(currentIdx - 1));
-    nextBtn?.addEventListener('click', () => renderModal(currentIdx + 1));
+    shelfModal.addEventListener('wheel', (e) => {
+      if (shelfModal.hidden || e.ctrlKey) return;
+      e.preventDefault();
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(delta) < 10) return;
+      const now = Date.now();
+      if (now < wheelLockUntil) return;
+      wheelLockUntil = now + 260;
+      renderModal(delta > 0 ? currentIdx + 1 : currentIdx - 1);
+    }, { passive: false });
 
     dialogEl?.addEventListener('touchstart', (e) => {
       const t = e.changedTouches[0];
@@ -510,8 +514,8 @@ function parseMarkdown(text: string): string {
     document.addEventListener('keydown', (e) => {
       if (shelfModal.hidden) return;
       if (e.key === 'Escape') closeModal();
-      else if (e.key === 'ArrowLeft') renderModal(currentIdx - 1);
-      else if (e.key === 'ArrowRight') renderModal(currentIdx + 1);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') renderModal(currentIdx - 1);
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') renderModal(currentIdx + 1);
     });
   }
 

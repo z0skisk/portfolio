@@ -185,6 +185,7 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   font-family: var(--font-sans);
+  background: var(--bg-primary);
 }
 
 body {
@@ -751,8 +752,8 @@ button,
 /* Back to top */
 .back-to-top {
   position: fixed;
-  right: var(--gutter);
-  bottom: 24px;
+  right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   z-index: 95;
   width: 44px;
   height: 44px;
