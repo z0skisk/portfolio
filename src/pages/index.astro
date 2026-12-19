@@ -200,7 +200,7 @@ function parseMarkdown(text: string): string {
     </div>
   </section>
 
-  <section id="about" class="section section--split section--frame">
+  <section id="about" class="section section--frame">
     <div class="container">
       <div class="section-head">
         <div>
@@ -220,6 +220,11 @@ function parseMarkdown(text: string): string {
           ))
         }
       </ul>
+
+      <div id="interests" class="interests-panel">
+        <span class="interests-panel__label">also</span>
+        {InterestsContent && <InterestsContent />}
+      </div>
     </div>
   </section>
 
@@ -227,15 +232,11 @@ function parseMarkdown(text: string): string {
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="eyebrow">also</p>
+          <p class="eyebrow">favourites</p>
           <h2 class="section-head__title">games</h2>
           <div class="accent-bar"></div>
         </div>
         <span class="section-head__hint">click a cover for notes</span>
-      </div>
-
-      <div id="interests" class="interests-panel">
-        {InterestsContent && <InterestsContent />}
       </div>
 
       <ul class="shelf-grid" aria-label="Favourite games">
