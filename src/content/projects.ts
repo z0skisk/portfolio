@@ -8,6 +8,7 @@ export interface ProjectGalleryVersion {
 export interface Project {
   title: string;
   period: string;
+  summary?: string;
   description: string;
   tech: { name: string; url: string }[];
   links: {
@@ -21,6 +22,7 @@ export const projects: Project[] = [
   {
     title: 'OLED care',
     period: 'December 2026 to Present',
+    summary: 'Chrome extension for OLED screens with true-black dark mode, media dimming, and burn-in protection.',
     description: 'Chrome extension for OLED screens, with true-black dark mode and burn-in protection. It can dim images and videos, darken or hide any element, and cover static logos with black boxes. Also runs on Edge, Brave and Firefox.',
     tech: [
       { name: 'TypeScript', url: 'https://www.typescriptlang.org/' },
@@ -35,6 +37,7 @@ export const projects: Project[] = [
   {
     title: 'Vectorizer Search',
     period: 'August 2026 to Present',
+    summary: 'Vector similarity search across 10+ Vietnamese job boards and online stores, powered by a self-hosted embedding model.',
     description: 'Similarity search for job posts and products. Open a listing, and it finds others with similar content, even when the wording is different. It crawls 10+ Vietnamese job boards plus online stores, turns each listing into a vector with a self-hosted embedding model, and re-crawls on a schedule to keep data fresh. Comes with a Chrome extension and an admin dashboard. Private team project.',
     tech: [
       { name: 'Python', url: 'https://www.python.org/' },
@@ -51,6 +54,7 @@ export const projects: Project[] = [
   {
     title: 'Little World Portfolio',
     period: 'October 2025 to Present',
+    summary: 'Personal homepage, bilingual blog, and project archive built with Astro and TypeScript.',
     description: 'Personal homepage, blogs, projects for sharing experience. My first website built to learn web development, deployment, and more.',
     tech: [
       { name: 'Astro', url: 'https://astro.build/' },

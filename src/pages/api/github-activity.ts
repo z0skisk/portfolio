@@ -20,9 +20,11 @@ export const GET: APIRoute = async ({ url }) => {
   }
 
   try {
-    const res = await fetch(`https://api.github.com/users/${GH_USER}/events/public?per_page=15`, {
-      headers,
-    });
+    const perPage = Math.min(15, limit + 5);
+    const res = await fetch(
+      `https://api.github.com/users/${GH_USER}/repos?sort=pushed&direction=desc&type=owner&per_page=${perPage}`,
+      { headers }
+    );
     if (!res.ok) {
       return new Response(JSON.stringify({ pushes: [] }), {
         status: 200,
@@ -33,17 +35,17 @@ export const GET: APIRoute = async ({ url }) => {
       });
     }
 
-    const events: any[] = await res.json();
+    const repos: any[] = await res.json();
     const pushes: Push[] = [];
-    for (const event of events) {
+    for (const repo of repos) {
       if (pushes.length === limit) break;
-      if (event.type !== 'PushEvent') continue;
+      if (repo.fork) continue;
 
       const commitRes = await fetch(
-        `https://api.github.com/repos/${event.repo.name}/commits/${event.payload.head}`,
+        `https://api.github.com/repos/${repo.full_name}/commits?per_page=1`,
         { headers }
       );
-      if (commitRes.status === 404 || commitRes.status === 422) continue;
+      if (commitRes.status === 404 || commitRes.status === 409 || commitRes.status === 422) continue;
       if (!commitRes.ok) {
         return new Response(JSON.stringify({ pushes }), {
           status: 200,
@@ -54,12 +56,14 @@ export const GET: APIRoute = async ({ url }) => {
         });
       }
 
-      const { commit } = await commitRes.json();
+      const [latest]: any[] = await commitRes.json();
+      if (!latest?.commit?.message) continue;
+
       pushes.push({
-        repoName: event.repo.name.split('/')[1],
-        repoUrl: `https://github.com/${event.repo.name}`,
-        message: commit.message.split('\n')[0],
-        time: event.created_at,
+        repoName: repo.name,
+        repoUrl: repo.html_url || `https://github.com/${repo.full_name}`,
+        message: latest.commit.message.split('\n')[0],
+        time: repo.pushed_at || latest.commit.committer?.date || latest.commit.author?.date,
       });
     }
 

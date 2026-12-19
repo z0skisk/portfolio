@@ -66,21 +66,21 @@
 .featured-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 20px;
 }
 
 .featured-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  padding: var(--space-lg);
+  padding: 1.75rem;
   border-radius: 14px 10px 16px 8px / 8px 16px 10px 14px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 10px 24px -10px rgba(0, 0, 0, 0.28);
 }
 
 .featured-card--lead {
   grid-column: 1 / -1;
-  padding: var(--space-xl);
+  padding: 2.25rem;
 }
 
 .featured-card__top {
@@ -113,10 +113,10 @@
 
 .featured-card__desc {
   font-size: 0.95rem;
-  line-height: 1.65;
+  line-height: 1.7;
   color: inherit;
   margin: 0;
-  max-width: 68ch;
+  max-width: 62ch;
 }
 
 .featured-card__footer {
@@ -379,12 +379,14 @@
   border: none;
   padding: 0;
   width: 100%;
+  min-width: 0;
   text-align: left;
   font: inherit;
   color: inherit;
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 0.55rem;
 }
 
@@ -404,6 +406,7 @@
 }
 
 .shelf-card__frame {
+  width: 100%;
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: 10px 8px 12px 7px / 7px 12px 8px 10px;
@@ -440,9 +443,10 @@
   color: var(--text-primary);
 }
 
-.shelf-card__year {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+.shelf-card__short {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  line-height: 1.35;
   color: var(--text-muted);
 }
 
@@ -484,13 +488,17 @@
   box-shadow: 6px 6px 0 var(--accent);
 }
 
+.shelf-modal__dialog:focus {
+  outline: none;
+}
+
 .shelf-modal__close {
   position: absolute;
   top: 0.85rem;
   right: 0.95rem;
   width: 34px;
   height: 34px;
-  display: inline-flex;
+  display: none;
   align-items: center;
   justify-content: center;
   background: var(--bg-primary);
@@ -528,12 +536,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  padding-right: 1.75rem;
+  padding-right: 0;
   min-height: 100%;
-}
-
-.shelf-modal__body .eyebrow {
-  margin: 0;
 }
 
 .shelf-modal__title {
@@ -543,13 +547,6 @@
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--text-primary);
-  margin: 0;
-}
-
-.shelf-modal__year {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--text-muted);
   margin: 0;
 }
 
@@ -567,6 +564,10 @@
   gap: var(--space-sm);
   margin-top: auto;
   flex-wrap: wrap;
+}
+
+.shelf-modal__swipe-hint {
+  display: none;
 }
 
 /* Interests Panel */
@@ -599,9 +600,27 @@
   .shelf-modal__dialog {
     grid-template-columns: 1fr;
     gap: var(--space-lg);
-    padding: var(--space-lg);
+    padding: 1.35rem;
     max-height: 90dvh;
     overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  .shelf-modal__close {
+    display: inline-flex;
+  }
+
+  .shelf-modal__nav {
+    display: none;
+  }
+
+  .shelf-modal__swipe-hint {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin: 0;
+    text-align: center;
   }
 
   .shelf-modal__media {

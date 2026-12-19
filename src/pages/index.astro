@@ -89,7 +89,7 @@ function parseMarkdown(text: string): string {
               <span class="featured-card__period">{project.period}</span>
               <h3 class="featured-card__title">{project.title}</h3>
             </div>
-            <p class="featured-card__desc">{project.description}</p>
+            <p class="featured-card__desc">{project.summary ?? project.description}</p>
             <div class="featured-card__footer">
               <ul class="featured-card__tech" aria-label={`${project.title} tech stack`}>
                 {project.tech.slice(0, i === 0 ? 5 : 4).map((tech) => (
@@ -235,13 +235,14 @@ function parseMarkdown(text: string): string {
                   src={game.cover}
                   alt={`${game.title} cover`}
                   class="shelf-card__img"
-                  loading="lazy"
-                  decoding="async"
+                  width="600"
+                  height="900"
+                  loading="eager"
                 />
               </div>
               <div class="shelf-card__meta">
                 <span class="shelf-card__title">{game.title}</span>
-                <span class="shelf-card__year">{game.year}</span>
+                <span class="shelf-card__short">{game.short}</span>
               </div>
             </button>
           </li>
@@ -252,20 +253,19 @@ function parseMarkdown(text: string): string {
 
   <div id="shelf-modal" class="shelf-modal" hidden role="dialog" aria-modal="true" aria-labelledby="shelf-modal-title">
     <div class="shelf-modal__backdrop" data-shelf-close></div>
-    <div class="shelf-modal__dialog">
+    <div class="shelf-modal__dialog" tabindex="-1">
       <button type="button" class="shelf-modal__close" data-shelf-close aria-label="Close">×</button>
       <div class="shelf-modal__media">
         <img id="shelf-modal-img" class="shelf-modal__img" src="" alt="" />
       </div>
       <div class="shelf-modal__body">
-        <p id="shelf-modal-eyebrow" class="eyebrow"></p>
         <h3 id="shelf-modal-title" class="shelf-modal__title"></h3>
-        <p id="shelf-modal-year" class="shelf-modal__year"></p>
         <p id="shelf-modal-note" class="shelf-modal__note"></p>
         <div class="shelf-modal__nav">
           <button type="button" id="shelf-modal-prev" class="btn btn--frame">← prev</button>
           <button type="button" id="shelf-modal-next" class="btn btn--frame">next →</button>
         </div>
+        <p class="shelf-modal__swipe-hint">swipe left or right</p>
       </div>
     </div>
   </div>
@@ -419,7 +419,7 @@ function parseMarkdown(text: string): string {
   // Games shelf detail modal
   interface ShelfGame {
     title: string;
-    year: string;
+    short: string;
     cover: string;
     note: string;
   }
@@ -428,10 +428,9 @@ function parseMarkdown(text: string): string {
   const shelfModal = document.getElementById('shelf-modal') as HTMLElement | null;
   if (shelfDataEl && shelfModal) {
     const items = JSON.parse(shelfDataEl.textContent || '[]') as ShelfGame[];
+    const dialogEl = shelfModal.querySelector('.shelf-modal__dialog') as HTMLElement | null;
     const imgEl = document.getElementById('shelf-modal-img') as HTMLImageElement | null;
-    const eyebrowEl = document.getElementById('shelf-modal-eyebrow');
     const titleEl = document.getElementById('shelf-modal-title');
-    const yearEl = document.getElementById('shelf-modal-year');
     const noteEl = document.getElementById('shelf-modal-note');
     const prevBtn = document.getElementById('shelf-modal-prev');
     const nextBtn = document.getElementById('shelf-modal-next');
@@ -439,8 +438,8 @@ function parseMarkdown(text: string): string {
 
     let currentIdx = 0;
     let lastTrigger: HTMLElement | null = null;
-
-    const pad = (n: number) => String(n).padStart(2, '0');
+    let touchStartX = 0;
+    let touchStartY = 0;
 
     function renderModal(idx: number) {
       if (!items.length) return;
@@ -450,9 +449,7 @@ function parseMarkdown(text: string): string {
         imgEl.src = item.cover;
         imgEl.alt = `${item.title} cover`;
       }
-      if (eyebrowEl) eyebrowEl.textContent = `games / ${pad(currentIdx + 1)} of ${pad(items.length)}`;
       if (titleEl) titleEl.textContent = item.title;
-      if (yearEl) yearEl.textContent = item.year;
       if (noteEl) noteEl.textContent = item.note;
     }
 
@@ -462,7 +459,11 @@ function parseMarkdown(text: string): string {
       shelfModal!.hidden = false;
       shelfModal!.classList.add('is-open');
       document.body.style.overflow = 'hidden';
-      closeBtn?.focus();
+      if (window.matchMedia('(max-width: 640px)').matches) {
+        closeBtn?.focus();
+      } else {
+        dialogEl?.focus();
+      }
     }
 
     function closeModal() {
@@ -486,6 +487,24 @@ function parseMarkdown(text: string): string {
 
     prevBtn?.addEventListener('click', () => renderModal(currentIdx - 1));
     nextBtn?.addEventListener('click', () => renderModal(currentIdx + 1));
+
+    dialogEl?.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches[0];
+      if (!t) return;
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+    }, { passive: true });
+
+    dialogEl?.addEventListener('touchend', (e) => {
+      const t = e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) renderModal(currentIdx + 1);
+        else renderModal(currentIdx - 1);
+      }
+    }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
       if (shelfModal.hidden) return;

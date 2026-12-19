@@ -81,8 +81,10 @@ const navLinks = [
   // Theme toggle
   const themeBtn = document.getElementById('theme-toggle');
   function updateThemeLabel(): void {
-    if (!themeBtn) return;
     const isDark = document.documentElement.dataset.theme === 'dark';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isDark ? '#21112b' : '#f4efe6');
+    if (!themeBtn) return;
     themeBtn.textContent = isDark ? 'lights on' : 'lights off';
   }
 
