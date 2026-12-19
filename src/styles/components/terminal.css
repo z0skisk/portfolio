@@ -1,31 +1,27 @@
-/* Terminal Widget */
+/* Terminal Widget — Bottom Editor Drawer */
 
-:root {
-  --terminal-popup-bottom: 24px;
-}
-
-/* ── Popup ──────────────────────────────────────────────────────────────── */
 .terminal-popup {
   position: fixed;
-  bottom: var(--terminal-popup-bottom);
-  right: var(--space-lg);
-  width: 480px;
-  max-width: calc(100vw - 32px);
-  height: 300px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(260px, 36vh, 420px);
+  max-width: 100%;
   background: #1a0d22;
-  border: 1px solid #46304f;
-  border-radius: 8px;
+  border-top: 2px solid var(--accent);
+  border-radius: 12px 12px 0 0;
   display: flex;
   flex-direction: column;
   z-index: 101;
   font-family: var(--font-mono);
   font-size: 13px;
   color: #ffe9dc;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-  transform: translateY(10px);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.55);
+  transform: translateY(100%);
   opacity: 0;
   pointer-events: none;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
 }
 
 .terminal-popup.is-open {
@@ -35,16 +31,11 @@
 }
 
 .terminal-popup.is-maximized {
-  width: 100vw !important;
-  height: 50vh !important;
-  bottom: 0 !important;
-  right: 0 !important;
-  top: auto !important;
-  left: auto !important;
+  height: 72vh !important;
   border-radius: 12px 12px 0 0 !important;
 }
 
-/* ── Overlay ─────────────────────────────────────────────────────────────── */
+/* Overlay */
 .terminal-overlay {
   display: none;
   position: fixed;
@@ -53,44 +44,58 @@
 }
 .terminal-overlay.is-open { display: block; }
 
-/* ── Resize: top edge (vertical) ─────────────────────────────────────────── */
+/* Resize: top edge (vertical) with centered grab pill */
 .terminal-resize-top {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 6px;
+  position: relative;
+  height: 12px;
+  flex-shrink: 0;
   cursor: ns-resize;
   z-index: 2;
-  border-radius: 8px 8px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px 12px 0 0;
 }
-.terminal-resize-top:hover { background: rgba(255,255,255,0.06); }
 
-/* ── Resize: left edge (horizontal) ─────────────────────────────────────── */
-.terminal-resize-left {
-  position: absolute;
-  top: 6px;
-  bottom: 0;
-  left: 0;
-  width: 6px;
-  cursor: ew-resize;
-  z-index: 2;
+.terminal-resize-top::after {
+  content: '';
+  width: 44px;
+  height: 3px;
+  border-radius: 999px;
+  background: #46304f;
+  transition: background 0.15s ease;
 }
-.terminal-resize-left:hover { background: rgba(255,255,255,0.06); }
 
-/* ── Header ──────────────────────────────────────────────────────────────── */
+.terminal-resize-top:hover::after {
+  background: var(--accent);
+}
+
+/* Header */
 .terminal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
+  padding: 6px var(--gutter) 8px;
   border-bottom: 1px solid #46304f;
   background: #140919;
-  border-radius: 8px 8px 0 0;
   flex-shrink: 0;
-  cursor: grab;
 }
-.terminal-header:active { cursor: grabbing; }
+
+.terminal-header__left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.terminal-header__tab {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffb938;
+  border-bottom: 2px solid #ffb938;
+  padding: 2px 0;
+  user-select: none;
+}
 
 .terminal-header__title {
   font-size: 11px;
@@ -126,20 +131,20 @@
 .terminal-header__btn:hover,
 .terminal-header__close:hover { color: #ffe9dc; background: #46304f; }
 
-/* ── Output ──────────────────────────────────────────────────────────────── */
+/* Output */
 .terminal-output {
   flex: 1;
   overflow-y: auto;
-  padding: 10px 12px;
+  padding: 12px var(--gutter);
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 .terminal-output::-webkit-scrollbar { width: 4px; }
 .terminal-output::-webkit-scrollbar-track { background: transparent; }
 .terminal-output::-webkit-scrollbar-thumb { background: #46304f; border-radius: 2px; }
 
-/* ── Lines ───────────────────────────────────────────────────────────────── */
+/* Lines */
 .terminal-line {
   margin: 0;
   padding: 1px 0;
@@ -161,12 +166,13 @@
 a.terminal-line--link { display: block; color: #ffb938; text-decoration: none; cursor: pointer; }
 a.terminal-line--link:hover { color: #ffd07a; text-decoration: underline; }
 
-/* ── Input row ───────────────────────────────────────────────────────────── */
+/* Input row */
 .terminal-input-row {
   display: flex;
   align-items: center;
-  padding: 8px 12px;
+  padding: 10px var(--gutter);
   border-top: 1px solid #46304f;
+  background: #140919;
   flex-shrink: 0;
   gap: 8px;
 }
@@ -212,38 +218,23 @@ a.terminal-line--link:hover { color: #ffd07a; text-decoration: underline; }
 }
 .terminal-send:hover { color: #ffb938; }
 
-/* ── Collapse animation (double-click header) ────────────────────────────── */
+/* Collapse animation (double-click header) */
 .terminal-popup.is-collapsing {
-  transform: scale(0.05) translateY(40px) !important;
+  transform: translateY(100%) !important;
   opacity: 0 !important;
-  transform-origin: bottom right;
   transition: transform 0.2s ease-in, opacity 0.15s ease-in !important;
   pointer-events: none !important;
 }
 
-/* ── Mobile: bottom sheet ────────────────────────────────────────────────── */
+/* Mobile */
 @media (max-width: 600px) {
-  .terminal-resize-top,
-  .terminal-resize-left { display: none; }
-
   .terminal-input {
-    font-size: 16px !important; /* Prevents iOS auto-zoom on focus */
+    font-size: 16px !important;
   }
 
   .terminal-popup {
-    width: calc(100% - 20px);
-    height: 50dvh;
-    bottom: 10px;
-    right: 10px;
-    left: 10px;
-    top: auto !important;
-    border-radius: 12px;
-    border: 1px solid #46304f;
-    transform: translateY(110%);
-    opacity: 1;
-    transition: transform 0.2s ease;
+    height: 55dvh;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  .terminal-popup.is-open { transform: translateY(0); }
-  .terminal-overlay.is-open { background: rgba(0,0,0,0.5); }
+  .terminal-overlay.is-open { background: rgba(0, 0, 0, 0.5); }
 }

@@ -11,9 +11,9 @@
 }
 
 .blog-post__container {
-  max-width: 740px;
+  max-width: clamp(740px, 58vw, 980px);
   margin: 0 auto;
-  padding: 0 var(--space-lg);
+  padding: 0 var(--gutter);
 }
 
 /* ============================================
@@ -98,7 +98,7 @@ a.blog-post__lang-btn:hover {
 .blog-post__title {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(2rem, 5vw, 3.125rem);
+  font-size: clamp(2.2rem, 4.5vw, 3.75rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -150,6 +150,10 @@ a.blog-post__lang-btn:hover {
 /* ============================================
    Content Typography
    ============================================ */
+.blog-post__content {
+  font-size: clamp(1rem, 1.08vw, 1.125rem);
+}
+
 .blog-post__content :global(p) {
   margin-bottom: var(--space-md);
   line-height: 1.7;

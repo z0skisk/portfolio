@@ -70,7 +70,6 @@ export function initTerminal(): void {
   const closeBtn    = document.getElementById('terminal-close') as HTMLButtonElement | null;
   const maximizeBtn = document.getElementById('terminal-maximize') as HTMLButtonElement | null;
   const resizeTop   = document.getElementById('terminal-resize-top') as HTMLElement | null;
-  const resizeLeft  = document.getElementById('terminal-resize-left') as HTMLElement | null;
   const outputEl    = document.getElementById('terminal-output') as HTMLElement | null;
   const inputEl     = document.getElementById('terminal-input') as HTMLInputElement | null;
   const promptEl    = document.getElementById('terminal-prompt') as HTMLElement | null;
@@ -81,7 +80,6 @@ export function initTerminal(): void {
 
   let currentDir: Dir = '/';
   let isMaximized = false;
-  let isDragged = false;
   let hasShownBlogCtx = false;
 
   // Auto-set dir based on current page
@@ -95,15 +93,6 @@ export function initTerminal(): void {
     catch { return []; }
   })();
   let historyIdx = -1;
-
-  // Position popup above bottom nav dynamically
-  requestAnimationFrame(() => {
-    const nav = document.querySelector('.bottom-nav') as HTMLElement | null;
-    if (nav) {
-      const r = nav.getBoundingClientRect();
-      document.documentElement.style.setProperty('--terminal-popup-bottom', `${window.innerHeight - r.top + 8}px`);
-    }
-  });
 
   const updatePrompt = () => { promptEl!.textContent = getPrompt(currentDir); };
   updatePrompt();
@@ -440,25 +429,6 @@ export function initTerminal(): void {
     setTimeout(onEnd, 250);
   });
 
-  // ─── Drag (move by header) ───────────────────────────────────────────────
-  let isDragging = false;
-  let dragX = 0, dragY = 0, startL = 0, startT = 0;
-
-  headerEl?.addEventListener('mousedown', (e) => {
-    if ((e.target as Element).closest('button') || isMaximized) return;
-    isDragging = true;
-    isDragged = true;
-    const r = popup!.getBoundingClientRect();
-    startL = r.left; startT = r.top;
-    dragX = e.clientX; dragY = e.clientY;
-    popup!.style.right = 'auto';
-    popup!.style.bottom = 'auto';
-    popup!.style.left = `${r.left}px`;
-    popup!.style.top = `${r.top}px`;
-    e.preventDefault();
-    document.body.style.cssText += ';cursor:grabbing;user-select:none';
-  });
-
   // ─── Vertical resize (top handle) ────────────────────────────────────────
   let isResizingV = false;
   let rvY = 0, rvH = 0;
@@ -469,42 +439,15 @@ export function initTerminal(): void {
     e.preventDefault(); document.body.style.cssText += ';cursor:ns-resize;user-select:none';
   });
 
-  // ─── Horizontal resize (left handle) ─────────────────────────────────────
-  let isResizingH = false;
-  let rhRight = 0, rhTop = 0;
-
-  resizeLeft?.addEventListener('mousedown', (e) => {
-    if (isMaximized) return;
-    isResizingH = true;
-    const r = popup!.getBoundingClientRect();
-    rhRight = r.right; rhTop = r.top;
-    if (!isDragged) {
-      popup!.style.right = 'auto'; popup!.style.bottom = 'auto';
-      popup!.style.top = `${r.top}px`; popup!.style.left = `${r.left}px`;
-      isDragged = true;
-    }
-    e.preventDefault(); document.body.style.cssText += ';cursor:ew-resize;user-select:none';
-  });
-
   document.addEventListener('mousemove', (e) => {
-    if (isDragging) {
-      const newL = Math.max(0, Math.min(window.innerWidth - popup!.offsetWidth, startL + e.clientX - dragX));
-      const newT = Math.max(0, Math.min(window.innerHeight - popup!.offsetHeight, startT + e.clientY - dragY));
-      popup!.style.left = `${newL}px`;
-      popup!.style.top = `${newT}px`;
-    } else if (isResizingV) {
-      popup!.style.height = `${Math.max(150, Math.min(Math.floor(window.innerHeight * 0.85), rvH + rvY - e.clientY))}px`;
-    } else if (isResizingH) {
-      const newW = Math.max(280, Math.min(Math.floor(window.innerWidth * 0.9), rhRight - e.clientX));
-      popup!.style.width = `${newW}px`;
-      popup!.style.left = `${rhRight - newW}px`;
-      popup!.style.top = `${rhTop}px`;
+    if (isResizingV) {
+      popup!.style.height = `${Math.max(180, Math.min(Math.floor(window.innerHeight * 0.85), rvH + rvY - e.clientY))}px`;
     }
   });
 
   document.addEventListener('mouseup', () => {
-    if (isDragging || isResizingV || isResizingH) {
-      isDragging = isResizingV = isResizingH = false;
+    if (isResizingV) {
+      isResizingV = false;
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
     }

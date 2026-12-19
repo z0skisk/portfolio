@@ -3,92 +3,126 @@ import "../styles/components/github-stats.css";
 ---
 
 <div class="gh-activity" id="gh-activity" style="display: none;">
-  <div class="gh-activity__container">
-    <div class="gh-activity__label">
-      <span>Latest Activity</span>
+  <div class="gh-activity__box">
+    <div class="gh-activity__head">
+      <span class="gh-activity__label">Latest Activity</span>
+      <a href="https://github.com/z0skisk" target="_blank" rel="noopener" class="gh-activity__profile">github ↗</a>
     </div>
-    
-    <div class="gh-activity__content" id="gh-activity-content">
-      <a id="gh-repo-link" href="#" target="_blank" rel="noopener" class="gh-repo-name">...</a>
-      <span class="gh-activity__divider">/</span>
-      <span class="gh-commit-msg" id="gh-commit-msg">loading activity...</span>
-      <span class="gh-activity__time" id="gh-commit-time"></span>
-    </div>
+    <ul class="gh-activity__list" id="gh-activity-list" aria-label="Recent GitHub pushes"></ul>
   </div>
 </div>
 
 <script>
-  import { fetchRecentPushes } from '../scripts/utils/github';
+  import { fetchRecentPushes, type Push } from '../scripts/utils/github';
+
+  const CACHE_KEY = 'gh_activity_cache_v2';
+  const CACHE_EXPIRY = 10 * 60 * 1000; // 10 minutes
+  const LIMIT = 3;
+
+  function reveal(sectionEl: HTMLElement, containerEl: HTMLElement) {
+    sectionEl.style.display = 'block';
+    containerEl.style.display = 'block';
+  }
 
   async function fetchGitHubActivity() {
-    const sectionEl = document.getElementById("github-activity-section");
-    const containerEl = document.getElementById("gh-activity");
-    const repoLinkEl = document.getElementById("gh-repo-link") as HTMLAnchorElement;
-    const msgEl = document.getElementById("gh-commit-msg");
-    const timeEl = document.getElementById("gh-commit-time");
-    
-    if (!sectionEl || !containerEl || !repoLinkEl || !msgEl || !timeEl) return;
+    const sectionEl = document.getElementById('github-activity-section');
+    const containerEl = document.getElementById('gh-activity');
+    const listEl = document.getElementById('gh-activity-list');
 
-    const CACHE_KEY = 'gh_activity_cache';
-    const CACHE_EXPIRY = 10 * 60 * 1000; // 10 minutes
-    
+    if (!sectionEl || !containerEl || !listEl) return;
+
     try {
       const cachedStr = localStorage.getItem(CACHE_KEY);
       if (cachedStr) {
         const cached = JSON.parse(cachedStr);
-        if (Date.now() - cached.timestamp < CACHE_EXPIRY) {
-          renderActivity(cached.data);
-          sectionEl.style.display = "block";
-          containerEl.style.display = "block";
+        if (
+          Date.now() - cached.timestamp < CACHE_EXPIRY &&
+          Array.isArray(cached?.data) &&
+          cached.data.length > 0
+        ) {
+          renderActivity(listEl, cached.data);
+          reveal(sectionEl, containerEl);
           return;
         }
       }
 
-      const [data] = await fetchRecentPushes(1);
+      const pushes = await fetchRecentPushes(LIMIT);
 
-      if (data) {
+      if (pushes.length > 0) {
         localStorage.setItem(CACHE_KEY, JSON.stringify({
           timestamp: Date.now(),
-          data: data
+          data: pushes,
         }));
 
-        renderActivity(data);
-        sectionEl.style.display = "block";
-        containerEl.style.display = "block";
+        renderActivity(listEl, pushes);
+        reveal(sectionEl, containerEl);
       }
-    } catch (error) {
+    } catch {
       const cachedStr = localStorage.getItem(CACHE_KEY);
       if (cachedStr) {
-        const cached = JSON.parse(cachedStr);
-        renderActivity(cached.data);
-        sectionEl.style.display = "block";
-        containerEl.style.display = "block";
+        try {
+          const cached = JSON.parse(cachedStr);
+          if (Array.isArray(cached?.data) && cached.data.length > 0) {
+            renderActivity(listEl, cached.data);
+            reveal(sectionEl, containerEl);
+          }
+        } catch {
+          // ignore invalid cache
+        }
       }
     }
   }
 
-  function renderActivity(data: any) {
-    const repoLinkEl = document.getElementById("gh-repo-link") as HTMLAnchorElement;
-    const msgEl = document.getElementById("gh-commit-msg");
-    const timeEl = document.getElementById("gh-commit-time");
+  function renderActivity(listEl: HTMLElement, pushes: Push[]) {
+    listEl.textContent = '';
 
-    if (repoLinkEl) {
-      repoLinkEl.textContent = data.repoName;
-      repoLinkEl.href = data.repoUrl;
+    for (const push of pushes) {
+      const item = document.createElement('li');
+      item.className = 'gh-activity__item';
+
+      const row = document.createElement('a');
+      row.className = 'gh-activity__row';
+      row.href = push.repoUrl;
+      row.target = '_blank';
+      row.rel = 'noopener';
+
+      const repoName = document.createElement('span');
+      repoName.className = 'gh-repo-name';
+      repoName.textContent = push.repoName;
+
+      const divider = document.createElement('span');
+      divider.className = 'gh-activity__divider';
+      divider.setAttribute('aria-hidden', 'true');
+      divider.textContent = '/';
+
+      const msg = document.createElement('span');
+      msg.className = 'gh-commit-msg';
+      msg.textContent = push.message;
+
+      const time = document.createElement('span');
+      time.className = 'gh-activity__time';
+      time.textContent = timeAgo(new Date(push.time));
+
+      row.append(repoName, divider, msg, time);
+      item.appendChild(row);
+      listEl.appendChild(item);
     }
-    if (msgEl) msgEl.textContent = data.message;
-    if (timeEl) timeEl.textContent = timeAgo(new Date(data.time));
   }
 
-  function timeAgo(date: Date) {
-    const seconds = Math.floor((new Date().getTime() - date.getTime()) / 1000);
-    if (seconds < 60) return "just now";
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return minutes + "m ago";
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return hours + "h ago";
-    const days = Math.floor(hours / 24);
-    return days + "d ago";
+  function timeAgo(date: Date): string {
+    const s = Math.floor((Date.now() - date.getTime()) / 1000);
+    const units: [number, string][] = [
+      [31536000, 'y'],
+      [2592000, 'mo'],
+      [86400, 'd'],
+      [3600, 'h'],
+      [60, 'm'],
+    ];
+    for (const [n, label] of units) {
+      const v = Math.floor(s / n);
+      if (v >= 1) return `${v}${label} ago`;
+    }
+    return 'just now';
   }
 
   fetchGitHubActivity();

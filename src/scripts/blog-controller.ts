@@ -1,4 +1,4 @@
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 9;
 
 interface State {
   page: number;
