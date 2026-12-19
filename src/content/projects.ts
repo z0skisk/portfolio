@@ -14,6 +14,36 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    title: 'OLED care',
+    period: 'December 2026 to Present',
+    description: 'Chrome extension for OLED screens, with true-black dark mode and burn-in protection. It can dim images and videos, darken or hide any element, and cover static logos with black boxes. Also runs on Edge, Brave and Firefox.',
+    tech: [
+      { name: 'TypeScript', url: 'https://www.typescriptlang.org/' },
+      { name: 'Manifest V3', url: 'https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3' },
+      { name: 'esbuild', url: 'https://esbuild.github.io/' }
+    ],
+    links: {
+      source: 'https://github.com/z0skisk/oled-care'
+    },
+    images: []
+  },
+  {
+    title: 'Vectorizer Search',
+    period: 'August 2026 to Present',
+    description: 'Similarity search for job posts and products. Open a listing, and it finds others with similar content, even when the wording is different. It crawls 10+ Vietnamese job boards plus online stores, turns each listing into a vector with a self-hosted embedding model, and re-crawls on a schedule to keep data fresh. Comes with a Chrome extension and an admin dashboard. Private team project.',
+    tech: [
+      { name: 'Python', url: 'https://www.python.org/' },
+      { name: 'FastAPI', url: 'https://fastapi.tiangolo.com/' },
+      { name: 'Node.js', url: 'https://nodejs.org/' },
+      { name: 'OpenSearch', url: 'https://opensearch.org/' },
+      { name: 'Redis', url: 'https://redis.io/' },
+      { name: 'Ollama', url: 'https://ollama.com/' },
+      { name: 'Docker', url: 'https://www.docker.com/' }
+    ],
+    links: {},
+    images: []
+  },
+  {
     title: 'Little World Portfolio',
     period: 'October 2025 to Present',
     description: 'Personal homepage, blogs, projects for sharing experience. My first website built to learn web development, deployment, and more.',
@@ -27,7 +57,7 @@ export const projects: Project[] = [
     ],
     links: {
       live: 'https://zoskisk.vercel.app/',
-      source: 'https://github.com/whoamilittl3fish/portfolio'
+      source: 'https://github.com/z0skisk/portfolio'
     },
     images: []
   },
@@ -38,17 +68,31 @@ export const projects: Project[] = [
     tech: [
       { name: 'C#', url: 'https://learn.microsoft.com/dotnet/csharp/' },
       { name: 'SQLite', url: 'https://www.sqlite.org/index.html' },
-      { name: '.NET Framework', url: 'https://learn.microsoft.com/dotnet/framework/' },
+      { name: '.NET 8', url: 'https://dotnet.microsoft.com/' },
       { name: 'Windows Forms', url: 'https://learn.microsoft.com/dotnet/desktop/winforms/' }
     ],
     links: {
-      source: 'https://github.com/whoamilittl3fish/QuanLyHopDong'
+      source: 'https://github.com/z0skisk/QuanLyHopDong'
     },
     images: [
       '/assets/projects/pawnshop-app/1.png',
       '/assets/projects/pawnshop-app/2.png',
       '/assets/projects/pawnshop-app/3.png'
     ]
+  },
+  {
+    title: 'Coding Puzzles',
+    period: 'Updated December 2026',
+    description: 'My solutions for CodinGame puzzles and Advent of Code 2025, written in C++, JavaScript and TypeScript.',
+    tech: [
+      { name: 'C++', url: 'https://isocpp.org/' },
+      { name: 'JavaScript', url: 'https://developer.mozilla.org/docs/Web/JavaScript' },
+      { name: 'TypeScript', url: 'https://www.typescriptlang.org/' }
+    ],
+    links: {
+      source: 'https://github.com/z0skisk/coding-puzzles'
+    },
+    images: []
   }
 ];
 

@@ -243,12 +243,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--text-secondary);
   background: transparent;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--border-radius);
   cursor: pointer;
   transition: opacity var(--transition-fast);
 }
@@ -257,8 +256,8 @@
   opacity: 0.7;
 }
 
-.bottom-nav__theme-icon {
-  font-size: 1rem;
+.bottom-nav__theme-label {
+  font-size: var(--font-size-sm);
   line-height: 1;
 }
 
@@ -303,10 +302,5 @@
   .bottom-nav__terminal {
     font-size: var(--font-size-xs);
     padding: 6px 12px;
-  }
-
-  .bottom-nav__theme {
-    width: 32px;
-    height: 32px;
   }
 }

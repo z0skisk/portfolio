@@ -19,21 +19,13 @@
 }
 
 .blogs__rss-link {
-  display: inline-flex;
-  align-items: center;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
   color: var(--text-muted);
-  transition: color 0.2s, transform 0.2s;
-  text-decoration: none;
-  margin-left: var(--space-xs);
 }
 
 .blogs__rss-link:hover {
   color: var(--accent);
-  transform: scale(1.1);
-}
-
-.blogs__rss-link svg {
-  display: block;
 }
 
 .blogs__search {

@@ -41,20 +41,15 @@
 }
 
 .contact__social-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
+  padding: var(--space-xs) var(--space-sm);
   color: var(--text-secondary);
   border-radius: var(--border-radius);
-  transition: color var(--transition-fast), transform var(--transition-fast);
+  transition: color var(--transition-fast);
   text-decoration: none;
 }
 
 .contact__social-link:hover {
   color: var(--accent);
-  transform: scale(1.15);
   text-decoration: none;
 }
 

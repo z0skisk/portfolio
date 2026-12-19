@@ -159,7 +159,6 @@
   font-size: var(--font-size-lg);
   color: var(--text-muted);
   margin-bottom: var(--space-sm);
-  font-family: Georgia, 'Times New Roman', serif;
   font-style: italic;
 }
 
@@ -171,16 +170,11 @@
 }
 
 .hero__terminal-hint kbd {
-  font-family: ui-monospace, monospace;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
   border-radius: 3px;
   padding: 1px 5px;
   font-size: 0.85em;
-}
-
-.hero__terminal-hint span {
-  font-family: ui-monospace, monospace;
 }
 
 /* Hide corners on tablet and below */

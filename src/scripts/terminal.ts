@@ -1,3 +1,5 @@
+import { GH_USER, fetchRecentPushes } from './utils/github';
+
 interface TerminalData {
   blogs: { slug: string; title: string; url: string }[];
   projects: { name: string; url: string }[];
@@ -5,7 +7,6 @@ interface TerminalData {
 
 type Dir = string;
 
-const GH_USER = 'whoamilittl3fish';
 const GH_CACHE_KEY = 'gh_stats_cache_v1';
 const HISTORY_CACHE_KEY = 'terminal_history_v1';
 const MAX_HISTORY = 100;
@@ -355,16 +356,12 @@ export function initTerminal(): void {
           } catch { appendLink(`→ github.com/${GH_USER}`, `https://github.com/${GH_USER}`); }
         } else {
           appendLine('fetching last commit...', 'terminal-line--muted');
-          fetch(`https://api.github.com/users/${GH_USER}/events/public?per_page=5`)
-            .then(r => r.json())
-            .then((ev: any[]) => {
-              const push = ev.find(e => e.type === 'PushEvent' && e.payload.commits.length > 0);
+          fetchRecentPushes(1)
+            .then(([push]) => {
               if (push) {
-                const repo = push.repo.name.split('/')[1];
-                const commit = push.payload.commits[push.payload.commits.length - 1];
-                appendLine(`last push: ${repo} · ${timeAgo(new Date(push.created_at))}`);
-                appendLine(`  ${commit.message.split('\n')[0]}`, 'terminal-line--muted');
-                appendLink('  → open repo', `https://github.com/${push.repo.name}`);
+                appendLine(`last push: ${push.repoName} · ${timeAgo(new Date(push.time))}`);
+                appendLine(`  ${push.message}`, 'terminal-line--muted');
+                appendLink('  → open repo', push.repoUrl);
               } else appendLine('no recent push events found', 'terminal-line--muted');
               scrollToBottom();
             })
@@ -374,14 +371,12 @@ export function initTerminal(): void {
       }
       case 'history': {
         appendLine('fetching recent activity...', 'terminal-line--muted');
-        fetch(`https://api.github.com/users/${GH_USER}/events/public?per_page=15`)
-          .then(r => r.json())
-          .then((ev: any[]) => {
-            const pushes = ev.filter(e => e.type === 'PushEvent' && e.payload.commits.length > 0).slice(0, 5);
+        fetchRecentPushes(5)
+          .then(pushes => {
             if (!pushes.length) appendLine('no recent push events', 'terminal-line--muted');
-            else pushes.forEach(e => {
-              appendLine(`${e.repo.name.split('/')[1]} · ${timeAgo(new Date(e.created_at))}`);
-              appendLine(`  ${e.payload.commits[e.payload.commits.length - 1].message.split('\n')[0]}`, 'terminal-line--muted');
+            else pushes.forEach(push => {
+              appendLine(`${push.repoName} · ${timeAgo(new Date(push.time))}`);
+              appendLine(`  ${push.message}`, 'terminal-line--muted');
             });
             scrollToBottom();
           })

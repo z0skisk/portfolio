@@ -100,7 +100,7 @@ const navLinks = [
       type="button"
       aria-label="Toggle theme"
     >
-      <span class="bottom-nav__theme-icon">☀️</span>
+      <span class="bottom-nav__theme-label">light</span>
     </button>
   </div>
 </nav>
@@ -154,12 +154,12 @@ const navLinks = [
 
   // Theme toggle
   const themeToggle = document.getElementById('bottom-theme-toggle');
-  const themeIcon = themeToggle?.querySelector('.bottom-nav__theme-icon');
+  const themeLabel = themeToggle?.querySelector('.bottom-nav__theme-label');
 
-  function updateThemeIcon(): void {
-    if (!themeIcon) return;
+  function updateThemeLabel(): void {
+    if (!themeLabel) return;
     const isDark = document.documentElement.dataset.theme === 'dark';
-    themeIcon.textContent = isDark ? '🌙' : '☀️';
+    themeLabel.textContent = isDark ? 'dark' : 'light';
   }
 
   function toggleTheme(): void {
@@ -174,7 +174,7 @@ const navLinks = [
     document.documentElement.style.colorScheme = next;
     localStorage.setItem('theme', next);
 
-    updateThemeIcon();
+    updateThemeLabel();
     forceRepaint();
 
     requestAnimationFrame(() => {
@@ -186,9 +186,9 @@ const navLinks = [
     window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
   }
 
-  updateThemeIcon();
+  updateThemeLabel();
 
-  const observer = new MutationObserver(updateThemeIcon);
+  const observer = new MutationObserver(updateThemeLabel);
   observer.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme']
