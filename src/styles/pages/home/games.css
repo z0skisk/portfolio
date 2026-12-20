@@ -1,8 +1,21 @@
 /* Games Shelf */
+#games .section-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+@media (min-width: 1024px) {
+  #games .section-head {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+  }
+}
+
 .shelf-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(1.35rem, 2.2vw, 2.25rem) clamp(1.25rem, 2vw, 2rem);
+  gap: clamp(1.15rem, 1.8vw, 1.75rem) clamp(1rem, 1.5vw, 1.5rem);
   list-style: none;
   padding: 0;
   margin: 0;
@@ -76,7 +89,7 @@
 
 .shelf-card__title {
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 0.94rem;
   font-weight: 700;
   line-height: 1.25;
   color: var(--text-primary);
@@ -84,7 +97,7 @@
 
 .shelf-card__short {
   font-family: var(--font-sans);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   line-height: 1.35;
   color: var(--text-muted);
 }
@@ -213,15 +226,30 @@
 
 /* Games Intro Lead */
 .games-intro {
-  margin: 0 0 var(--space-xl);
-  max-width: 70ch;
+  margin: var(--space-sm) 0 0;
+  max-width: 36ch;
 }
 
 .games-intro p {
   margin: 0;
-  font-size: clamp(1.02rem, 1.25vw, 1.18rem);
-  line-height: 1.65;
+  font-size: clamp(0.95rem, 1.05vw, 1.04rem);
+  line-height: 1.62;
   color: var(--text-secondary);
+}
+
+.games-hint {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+@media (max-width: 1023px) {
+  .games-intro {
+    max-width: 60ch;
+  }
 }
 
 @media (max-width: 768px) {

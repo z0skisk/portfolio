@@ -2,7 +2,7 @@
 import { games } from '../../content/shelf';
 ---
 
-<section id="games" class="section section--frame">
+<section id="games" class="section section--split section--frame">
   <div class="container">
     <div class="section-head">
       <div>
@@ -10,11 +10,10 @@ import { games } from '../../content/shelf';
         <h2 class="section-head__title">games</h2>
         <div class="accent-bar"></div>
       </div>
-      <span class="section-head__hint">click a cover for notes</span>
-    </div>
-
-    <div id="interests" class="games-intro">
-      <slot />
+      <div id="interests" class="games-intro">
+        <slot />
+      </div>
+      <p class="games-hint">click a cover for notes</p>
     </div>
 
     <ul class="shelf-grid" aria-label="Favourite games">
