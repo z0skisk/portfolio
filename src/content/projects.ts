@@ -136,7 +136,7 @@ export const projects: Project[] = [
     period: 'October 2025 to Present',
     periodVi: 'Tháng 10/2025 đến nay',
     summary: 'Personal homepage, bilingual blog, and project archive built with Astro and TypeScript.',
-    summaryVi: 'Trang cá nhân, blog song ngữ và kho lưu trữ dự án xây dựng bằng Astro và TypeScript.',
+    summaryVi: 'Trang cá nhân, blog song ngữ và kho lưu trữ dự án tạo bằng Astro và TypeScript.',
     description: 'Personal homepage, blogs, projects for sharing experience. My first website built to learn web development, deployment, and more.',
     descriptionVi: 'Trang chủ cá nhân, blog song ngữ và nơi lưu trữ các dự án để chia sẻ kinh nghiệm. Website đầu tiên mình làm để học lập trình web và triển khai.',
     tech: [

@@ -103,6 +103,7 @@ const ui = {
       fileCount: (n: number) => `${n} ${n === 1 ? 'file' : 'files'}`,
       caseLabel: 'CASE',
       projectPrefix: 'project',
+      open: 'open +',
     },
     games: {
       eyebrow: 'also',
@@ -212,7 +213,7 @@ const ui = {
       roles: ['lập trình viên', 'game thủ', 'side projects'],
       rolesAria: 'Vai trò',
       leadBefore: 'Mình làm web, ',
-      leadHighlight: 'xây các side project & tool nhỏ',
+      leadHighlight: 'tạo các side project & tool nhỏ',
       leadAfter: ', và viết lại những gì học được ở đây. Cứ từ từ rồi mọi thứ sẽ tốt.',
       ctaProjects: 'xem dự án →',
       ctaContact: 'liên hệ',
@@ -245,6 +246,7 @@ const ui = {
       fileCount: (n: number) => `${n} hồ sơ`,
       caseLabel: 'HỒ SƠ',
       projectPrefix: 'dự án',
+      open: 'mở +',
     },
     games: {
       eyebrow: 'ngoài code',

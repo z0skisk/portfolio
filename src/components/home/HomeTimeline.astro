@@ -120,6 +120,13 @@ timeline.forEach((item, i) => {
                   <span class="dossier-file__date">{entry.item.year}</span>
                 </button>
                 <div class="dossier-file__body">
+                  <div class="dossier-file__peek" aria-hidden="true">
+                    <span class="dossier-file__peek-left">
+                      <span class="dossier-file__peek-id">#{entry.fileNum}</span>
+                      {entry.stamp && <span class="dossier-file__peek-tag">{entry.stamp}</span>}
+                    </span>
+                    <span class="dossier-file__peek-cta">{ui.timeline.open}</span>
+                  </div>
                   <div class="dossier-file__drawer" id={entry.panelId}>
                     <div class="dossier-file__inner">
                       <div class="dossier-file__content">
