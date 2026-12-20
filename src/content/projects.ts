@@ -25,12 +25,12 @@ export const projects: Project[] = [
     title: 'OLED care',
     period: 'December 2026 to Present',
     summary: 'Chrome extension for OLED screens with true-black dark mode, media dimming, and burn-in protection.',
-    description: 'Chrome extension for OLED screens, with true-black dark mode and burn-in protection. It can dim images and videos, darken or hide any element, and cover static logos with black boxes. Also runs on Edge, Brave and Firefox.',
+    description: 'Chrome extension for OLED screens built for true-black (#000000) dark mode and maximum burn-in protection. Extends Dark Reader site color profiles with deeper OLED tuning, lets you pick any element to darken, invert, hide, or drag anywhere on screen, and drop pure-black cover boxes over static logos baked into videos or streaming sites. Also runs on Edge, Brave, and Firefox.',
     highlights: [
-      'True-black #000000 engine for both light and already-dark sites',
-      '4-channel tone sliders (Greys → black, bright colors, text & media dimming)',
-      'Burn-in tools: Lights off cinema mode, Pick / Move element, Cover box',
-      'Lightweight Manifest V3 (~360 KB) for Chrome, Brave, Edge & Firefox',
+      'True-black #000000 engine extending Dark Reader color profiles across light and already-dark sites',
+      '4-channel tone sliders (Greys → black, bright colors, text & media dimming) plus scrollbar modes',
+      'Pick any element to darken, invert, hide, or drag anywhere on screen with magnetic edge snapping',
+      'Pure-black cover boxes for stubborn video/site logos, Lights off cinema mode, ~360 KB (Chrome, Brave, Edge & Firefox)',
     ],
     tech: [
       { name: 'TypeScript', url: 'https://www.typescriptlang.org/' },

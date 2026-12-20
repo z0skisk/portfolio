@@ -17,6 +17,8 @@ const { Content: InterestsContent } = interestsEntry
   : { Content: null };
 
 const featuredProjects = projects.slice(0, 3);
+const DOSSIER_COLORS = ['cream', 'amber', 'pink', 'mint', 'lavender', 'coral'];
+const TAB_OFFSETS = ['0%', '20%', '40%', '10%', '30%', '48%', '16%'];
 
 // Latest 3 EN blog posts for home preview
 type BlogPost = CollectionEntry<'blogs'>;
@@ -212,37 +214,94 @@ function parseMarkdown(text: string): string {
           <p class="eyebrow">so far</p>
           <h2 class="section-head__title">timeline</h2>
           <div class="accent-bar"></div>
-          <div class="git-legend" aria-hidden="true">
-            <span class="git-legend__cmd">git log --graph</span>
-            <span class="git-legend__items">
-              <span class="git-ref git-ref--head">HEAD → main</span>
-              <span class="git-ref git-ref--branch">feat/*</span>
-            </span>
-          </div>
+          <p class="dossier-count">{String(timeline.length).padStart(2, '0')} case files</p>
+          <p class="dossier-hint">click a file to open</p>
         </div>
       </div>
 
-      <ol class="git-graph" aria-label="Timeline of my story">
+      <ol class="dossier-deck" id="dossier-deck" aria-label="Timeline of my story">
         {
-          timeline.map((item: { year: string; text: string; branch?: string; tag?: string }, i: number) => (
-            <li class:list={['git-commit', { 'git-commit--head': i === 0, 'git-commit--side': Boolean(item.branch) }]}>
-              <div class="git-commit__rail" aria-hidden="true">
-                <span class="git-commit__node"></span>
-              </div>
-              <div class="git-commit__card">
-                <div class="git-commit__meta">
-                  <span class="git-commit__date">{item.year}</span>
-                  {i === 0 && <span class="git-ref git-ref--head">HEAD → main</span>}
-                  {item.branch && <span class="git-ref git-ref--branch">{item.branch}</span>}
-                  {item.tag && <span class="git-ref git-ref--tag">tag: {item.tag}</span>}
-                  {i > 0 && !item.branch && !item.tag && <span class="git-ref git-ref--main">main</span>}
+          timeline.map((item: { year: string; text: string; branch?: string; tag?: string; link?: { label: string; url: string } }, i: number) => {
+            const color = DOSSIER_COLORS[i % DOSSIER_COLORS.length];
+            const fileNum = String(timeline.length - i).padStart(2, '0');
+            const stamp = item.branch ? item.branch.replace(/^feat\//, '') : item.tag;
+            const tabOffset = TAB_OFFSETS[i % TAB_OFFSETS.length];
+            const isOpen = i === 0;
+            return (
+              <li
+                class:list={[
+                  'dossier-file',
+                  `block--${color}`,
+                  { 'is-active': isOpen, 'dossier-file--flush-left': tabOffset === '0%' },
+                ]}
+                style={`--stack-i: ${i}; --tab-offset: ${tabOffset};`}
+              >
+                <button
+                  type="button"
+                  class="dossier-file__tab"
+                  aria-expanded={isOpen ? 'true' : 'false'}
+                  aria-controls={`dossier-panel-${i}`}
+                >
+                  <span class="dossier-file__num">#{fileNum}</span>
+                  <span class="dossier-file__date">{item.year}</span>
+                  {stamp && <span class="dossier-file__stamp">{stamp}</span>}
+                </button>
+                <div class="dossier-file__body">
+                  <div class="dossier-file__drawer" id={`dossier-panel-${i}`}>
+                    <div class="dossier-file__inner">
+                      <div class="dossier-file__content">
+                        <div class="dossier-file__head">
+                          <span>CASE #{fileNum} &nbsp; {item.year}</span>
+                          {stamp && <span class="dossier-file__stamp">{stamp}</span>}
+                        </div>
+                        <p class="dossier-file__text" set:html={parseMarkdown(item.text)} />
+                        {item.link && (
+                          <div class="dossier-file__footer">
+                            <a
+                              href={item.link.url}
+                              class="dossier-file__link-tag"
+                              target={item.link.url.startsWith('http') ? '_blank' : undefined}
+                              rel={item.link.url.startsWith('http') ? 'noopener' : undefined}
+                            >
+                              <span class="dossier-file__link-prefix">project</span>
+                              <span>{item.link.label} →</span>
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <p class="git-commit__text" set:html={parseMarkdown(item.text)} />
-              </div>
-            </li>
-          ))
+              </li>
+            );
+          })
         }
       </ol>
+
+      <script is:inline>
+        (function () {
+          var palette = ['cream', 'amber', 'pink', 'mint', 'lavender', 'coral'];
+          var files = document.querySelectorAll('.dossier-deck .dossier-file');
+          var pool = [];
+          var prev = '';
+          files.forEach(function (file) {
+            if (!pool.length) {
+              pool = palette.slice();
+              for (var i = pool.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+              }
+              if (prev && pool[pool.length - 1] === prev && pool.length > 1) {
+                var k = pool[0]; pool[0] = pool[pool.length - 1]; pool[pool.length - 1] = k;
+              }
+            }
+            var color = pool.pop();
+            prev = color;
+            palette.forEach(function (c) { file.classList.remove('block--' + c); });
+            file.classList.add('block--' + color);
+          });
+        })();
+      </script>
     </div>
   </section>
 
@@ -364,6 +423,8 @@ function parseMarkdown(text: string): string {
 />
 
 <script>
+  import { attachModalNavigation } from '../scripts/utils/modal-nav';
+
   // Typewriter for hero title (looping)
   const heroTitle = document.getElementById('hero-title') as HTMLElement | null;
   if (heroTitle) {
@@ -457,9 +518,6 @@ function parseMarkdown(text: string): string {
 
     let currentIdx = 0;
     let lastTrigger: HTMLElement | null = null;
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let wheelLockUntil = 0;
 
     function renderModal(idx: number) {
       if (!items.length) return;
@@ -505,40 +563,51 @@ function parseMarkdown(text: string): string {
       el.addEventListener('click', closeModal);
     });
 
-    shelfModal.addEventListener('wheel', (e) => {
-      if (shelfModal.hidden || e.ctrlKey) return;
-      e.preventDefault();
-      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      if (Math.abs(delta) < 10) return;
-      const now = Date.now();
-      if (now < wheelLockUntil) return;
-      wheelLockUntil = now + 260;
-      renderModal(delta > 0 ? currentIdx + 1 : currentIdx - 1);
-    }, { passive: false });
+    attachModalNavigation({
+      wheelTarget: shelfModal,
+      swipeTarget: dialogEl ?? shelfModal,
+      isActive: () => !shelfModal.hidden,
+      onPrev: () => renderModal(currentIdx - 1),
+      onNext: () => renderModal(currentIdx + 1),
+      onClose: closeModal,
+    });
+  }
 
-    dialogEl?.addEventListener('touchstart', (e) => {
-      const t = e.changedTouches[0];
-      if (!t) return;
-      touchStartX = t.clientX;
-      touchStartY = t.clientY;
-    }, { passive: true });
+  // Alan Wake-style interactive dossier deck
+  const dossierDeck = document.getElementById('dossier-deck');
+  if (dossierDeck) {
+    const files = Array.from(dossierDeck.querySelectorAll<HTMLElement>('.dossier-file'));
+    const tabs = files.map((f) => f.querySelector<HTMLButtonElement>('.dossier-file__tab'));
 
-    dialogEl?.addEventListener('touchend', (e) => {
-      const t = e.changedTouches[0];
-      if (!t) return;
-      const dx = t.clientX - touchStartX;
-      const dy = t.clientY - touchStartY;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-        if (dx < 0) renderModal(currentIdx + 1);
-        else renderModal(currentIdx - 1);
-      }
-    }, { passive: true });
+    const selectFile = (idx: number, focusTab = false) => {
+      files.forEach((file, i) => {
+        const active = i === idx;
+        file.classList.toggle('is-active', active);
+        tabs[i]?.setAttribute('aria-expanded', active ? 'true' : 'false');
+      });
+      if (focusTab) tabs[idx]?.focus();
+    };
 
-    document.addEventListener('keydown', (e) => {
-      if (shelfModal.hidden) return;
-      if (e.key === 'Escape') closeModal();
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') renderModal(currentIdx - 1);
-      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') renderModal(currentIdx + 1);
+    files.forEach((file, i) => {
+      const tab = tabs[i];
+      const body = file.querySelector<HTMLElement>('.dossier-file__body');
+
+      tab?.addEventListener('click', () => selectFile(i));
+      tab?.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          selectFile((i + 1) % files.length, true);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          selectFile((i - 1 + files.length) % files.length, true);
+        }
+      });
+
+      body?.addEventListener('click', (e) => {
+        if (file.classList.contains('is-active')) return;
+        if ((e.target as HTMLElement).closest('a')) return;
+        selectFile(i);
+      });
     });
   }
 

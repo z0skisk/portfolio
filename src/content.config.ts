@@ -31,6 +31,10 @@ const homeCollection = defineCollection({
       text: z.string(),
       branch: z.string().optional(),
       tag: z.string().optional(),
+      link: z.object({
+        label: z.string(),
+        url: z.string(),
+      }).optional(),
     })).optional(),
   }),
 });

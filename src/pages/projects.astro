@@ -6,6 +6,8 @@ import { projects } from '../content/projects';
 const BLOCK_COLORS = ['pink', 'amber', 'mint', 'lavender', 'coral', 'cream'];
 const [leadProject, ...restProjects] = projects;
 const MAX_PREVIEW_TILES = 4;
+const slugify = (text: string) =>
+  text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
 
 <BaseLayout 
@@ -35,6 +37,7 @@ const MAX_PREVIEW_TILES = 4;
           const hasHighlights = Boolean(leadProject.highlights?.length);
           return (
             <article
+              id={slugify(leadProject.title)}
               class:list={[
                 'project-card',
                 'project-card--lead',
@@ -51,6 +54,14 @@ const MAX_PREVIEW_TILES = 4;
                   </header>
 
                   <p class="project-card__description">{leadProject.description}</p>
+
+                  {hasHighlights && (
+                    <ul class="project-card__highlights" aria-label={`${leadProject.title} highlights`}>
+                      {leadProject.highlights!.map(item => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
 
                   <div class="project-card__footer">
                     <ul class="project-card__tech">
@@ -137,14 +148,6 @@ const MAX_PREVIEW_TILES = 4;
                       })}
                     </div>
                   </div>
-
-                  {hasHighlights && (
-                    <ul class="project-card__highlights" aria-label={`${leadProject.title} highlights`}>
-                      {leadProject.highlights!.map(item => (
-                        <li>{item}</li>
-                      ))}
-                    </ul>
-                  )}
                 </>
               ) : (
                 <>
@@ -154,6 +157,14 @@ const MAX_PREVIEW_TILES = 4;
                   </header>
 
                   <p class="project-card__description">{leadProject.description}</p>
+
+                  {hasHighlights && (
+                    <ul class="project-card__highlights" aria-label={`${leadProject.title} highlights`}>
+                      {leadProject.highlights!.map(item => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
 
                   <div class="project-card__footer">
                     <ul class="project-card__tech">
@@ -206,7 +217,7 @@ const MAX_PREVIEW_TILES = 4;
             const colorClass = `block--${BLOCK_COLORS[(i + 1) % BLOCK_COLORS.length]}`;
 
             return (
-              <article class:list={['project-card', colorClass]} data-index={i + 1}>
+              <article id={slugify(project.title)} class:list={['project-card', colorClass]} data-index={i + 1}>
                 <header class="project-card__header">
                   <h2>{project.title}</h2>
                   <span class="project-card__period">{project.period}</span>

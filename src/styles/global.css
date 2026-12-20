@@ -627,74 +627,6 @@ button,
   display: block;
 }
 
-/* Lightbox Navigation */
-.lightbox__nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 50px;
-  height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-radius: 50%;
-  color: white;
-  cursor: pointer;
-  z-index: 3;
-  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-/* Desktop: nav buttons beside the image */
-.lightbox__nav--prev {
-  left: calc(50% - 45vw - 70px);
-}
-
-.lightbox__nav--next {
-  right: calc(50% - 45vw - 70px);
-}
-
-.lightbox__nav svg {
-  width: 24px;
-  height: 24px;
-}
-
-.lightbox__nav:hover,
-.lightbox__nav:focus {
-  background: rgba(0, 0, 0, 0.7);
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-}
-
-.lightbox__nav:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* Mobile: nav buttons inside the image */
-@media (max-width: 768px) {
-  .lightbox__nav {
-    width: 40px;
-    height: 40px;
-  }
-  
-  .lightbox__nav svg {
-    width: 20px;
-    height: 20px;
-  }
-  
-  .lightbox__nav--prev {
-    left: 10px;
-  }
-  
-  .lightbox__nav--next {
-    right: 10px;
-  }
-}
-
 /* Lightbox Counter */
 .lightbox__counter {
   position: absolute;
@@ -713,13 +645,27 @@ button,
 .lightbox__bottom-bar {
   position: relative;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
   margin-top: var(--space-md);
   z-index: 2;
 }
 
+.lightbox__hint {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.68);
+  user-select: none;
+}
+
+.lightbox__hint--swipe {
+  display: none;
+}
+
 .lightbox__bottom-bar__pill {
-  display: flex;
+  display: none;
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-xs) var(--space-md);
@@ -747,6 +693,20 @@ button,
   background: transparent;
   border-color: transparent;
   color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .lightbox__hint--scroll {
+    display: none;
+  }
+
+  .lightbox__hint--swipe {
+    display: inline;
+  }
+
+  .lightbox__bottom-bar__pill {
+    display: flex;
+  }
 }
 
 /* Back to top */
