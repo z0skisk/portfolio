@@ -1,56 +1,12 @@
 ---
 import BaseLayout from '../../components/BaseLayout.astro';
 import BlogCard from '../../components/BlogCard.astro';
-import { getCollection, type CollectionEntry } from 'astro:content';
 import { getReadingTime } from '../../scripts/utils/reading-time';
+import { getGroupedBlogPosts } from '../../scripts/utils/blogs';
 import '../../styles/pages/blogs.css';
 
-type BlogPost = CollectionEntry<'blogs'>;
-
-// Get all blog posts
-const allPostsRaw = await getCollection('blogs');
-
-// Group posts by slug (both EN and VI versions)
-const postsBySlug = new Map<string, { en?: BlogPost; vi?: BlogPost }>();
-
-allPostsRaw.forEach((post: BlogPost) => {
-  const slug = post.id.split('/')[0];
-  const lang = post.id.endsWith('/en.md') ? 'en' : 'vi';
-  
-  if (!postsBySlug.has(slug)) {
-    postsBySlug.set(slug, {});
-  }
-  
-  const group = postsBySlug.get(slug)!;
-  if (lang === 'en') {
-    group.en = post;
-  } else {
-    group.vi = post;
-  }
-});
-
-// Only show EN posts, but keep VI reference for lang display
-const enPosts = Array.from(postsBySlug.values())
-  .filter(group => group.en)
-  .map(group => group.en!);
-
-// Sort by date (newest first)
-const sortedPosts = enPosts.sort((a: BlogPost, b: BlogPost) => 
-  new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-);
-
-// Get unique tags for filtering
-const allTags = [...new Set(sortedPosts.flatMap((post: BlogPost) => post.data.tags))];
-
-// Get slug and available langs from id
-function getSlugAndLangs(id: string, postsBySlug: Map<string, { en?: BlogPost; vi?: BlogPost }>): { slug: string; langs: ('en' | 'vi')[] } {
-  const slug = id.split('/')[0];
-  const group = postsBySlug.get(slug);
-  const langs: ('en' | 'vi')[] = [];
-  if (group?.en) langs.push('en');
-  if (group?.vi) langs.push('vi');
-  return { slug, langs };
-}
+const groups = await getGroupedBlogPosts();
+const allTags = [...new Set(groups.flatMap((g) => g.en!.data.tags))];
 ---
 
 <BaseLayout 
@@ -95,12 +51,8 @@ function getSlugAndLangs(id: string, postsBySlug: Map<string, { en?: BlogPost; v
       </div>
       
       <div id="blog-posts" class="blog-grid" data-blog-lang="en">
-        {sortedPosts.map((post) => {
-          const { slug, langs } = getSlugAndLangs(post.id, postsBySlug);
-          const group = postsBySlug.get(slug);
-          const isUpcoming =
-            (group?.en?.data.tags.includes('upcoming')) ||
-            (group?.vi?.data.tags.includes('upcoming'));
+        {groups.map(({ slug, en, langs, isUpcoming }) => {
+          const post = en!;
           const readingTime = getReadingTime(post.body);
           return (
             <BlogCard
@@ -143,12 +95,12 @@ function getSlugAndLangs(id: string, postsBySlug: Map<string, { en?: BlogPost; v
     "@type": "Person",
     "name": "Khoa Ngo"
   },
-  "blogPost": sortedPosts.map(post => ({
+  "blogPost": groups.map(({ slug, en }) => ({
     "@type": "BlogPosting",
-    "headline": post.data.title,
-    "description": post.data.description,
-    "datePublished": post.data.date,
-    "url": new URL(`/blogs/${post.id.endsWith('/en.md') ? 'en' : 'vi'}/${post.id.split('/')[0]}`, Astro.site).toString()
+    "headline": en!.data.title,
+    "description": en!.data.description,
+    "datePublished": en!.data.date,
+    "url": new URL(`/blogs/en/${slug}`, Astro.site).toString()
   }))
 }, null, 2)} />
 

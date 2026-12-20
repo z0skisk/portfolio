@@ -37,7 +37,8 @@ export function initCopyButtons(): void {
     const value = btn.getAttribute('data-copy');
     if (!value) return;
 
-    await writeClipboard(value);
+    const ok = await writeClipboard(value);
+    if (!ok) return;
 
     const statusEl = btn.querySelector('.copy-status') as HTMLElement | null;
     const textTarget = statusEl ?? btn;

@@ -1,11 +1,9 @@
 ---
-title: "Luồng code chạy đồng bộ (Synchronus) và bất đồng bộ (Asynchronus)."
+title: "Luồng code chạy đồng bộ (Synchronous) và bất đồng bộ (Asynchronous)."
 description: "Luồng code chạy đồng bộ/bất đồng bộ là gì? Khác nhau như thế nào?"
 date: 2026-01-15
 tags: ["code", "base-knowledge"]
 ---
-
-# Luồng code đồng bộ và bất đồng bộ
 
 ## Code đồng bộ là gì?
 

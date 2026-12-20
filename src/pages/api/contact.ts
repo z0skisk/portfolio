@@ -11,6 +11,13 @@ const ratelimit = new Ratelimit({
 
 export const prerender = false;
 
+function jsonResponse(payload: Record<string, unknown>, status: number): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
 export const POST: APIRoute = async ({ request }) => {
   const resend = new Resend(import.meta.env.RESEND_API_KEY);
 
@@ -24,91 +31,86 @@ export const POST: APIRoute = async ({ request }) => {
       body = Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)]));
     }
   } catch {
-    return new Response(JSON.stringify({ error: 'invalid request body' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return jsonResponse({ error: 'invalid request body' }, 400);
   }
 
   const { name, email, message, website, 'cf-turnstile-response': turnstileToken } = body;
 
   // Honeypot check
   if (website) {
-    return new Response(JSON.stringify({ ok: true }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return jsonResponse({ ok: true }, 200);
   }
 
   // Cloudflare Turnstile Verification
   if (!turnstileToken) {
-    return new Response(JSON.stringify({ error: 'Please complete the security check.' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return jsonResponse({ error: 'Please complete the security check.' }, 400);
   }
 
-  const verifyResponse = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: `secret=${import.meta.env.TURNSTILE_SECRET_KEY}&response=${turnstileToken}`,
-  });
-
-  const verifyData = await verifyResponse.json();
-  if (!verifyData.success) {
-    return new Response(JSON.stringify({ error: 'Security check failed. Please try again.' }), {
-      status: 403,
-      headers: { 'Content-Type': 'application/json' },
+  try {
+    const verifyResponse = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        secret: import.meta.env.TURNSTILE_SECRET_KEY ?? '',
+        response: turnstileToken,
+      }),
     });
+
+    const verifyData = await verifyResponse.json();
+    if (!verifyData.success) {
+      return jsonResponse({ error: 'Security check failed. Please try again.' }, 403);
+    }
+  } catch {
+    return jsonResponse({ error: 'Unable to verify security check. Please try again.' }, 502);
   }
 
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'anonymous';
-  const { success } = await ratelimit.limit(ip);
-  if (!success) {
-    return new Response(JSON.stringify({ error: 'Too many messages today. Try again tomorrow.' }), {
-      status: 429,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  try {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'anonymous';
+    const { success } = await ratelimit.limit(ip);
+    if (!success) {
+      return jsonResponse({ error: 'Too many messages today. Try again tomorrow.' }, 429);
+    }
+  } catch {
+    return jsonResponse({ error: 'Service temporarily unavailable. Please try again.' }, 503);
   }
 
   if (!name || !email || !message) {
-    return new Response(JSON.stringify({ error: 'missing fields' }), {
-      status: 422,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return jsonResponse({ error: 'missing fields' }, 422);
   }
 
-  const { error } = await resend.emails.send({
-    from: 'portfolio <noreply@zoskisk.com>',
-    to: 'contact@zoskisk.com',
-    replyTo: email,
-    subject: `message from ${name}`,
-    text: `from: ${name}\nemail: ${email}\n\n${message}`,
-  });
-
-  if (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
+  try {
+    const { error } = await resend.emails.send({
+      from: 'portfolio <noreply@zoskisk.com>',
+      to: 'contact@zoskisk.com',
+      replyTo: email,
+      subject: `message from ${name}`,
+      text: `from: ${name}\nemail: ${email}\n\n${message}`,
     });
+
+    if (error) {
+      return jsonResponse({ error: error.message }, 500);
+    }
+  } catch {
+    return jsonResponse({ error: 'Failed to send message. Please try again.' }, 500);
   }
 
-  // Auto-reply to client
-  const hour = (new Date().getUTCHours() + 7) % 24;
-  let greeting = 'Hi';
-  if (hour >= 5 && hour < 12) greeting = 'Good morning';
-  else if (hour >= 12 && hour < 18) greeting = 'Good afternoon';
-  else greeting = 'Good evening';
+  // Auto-reply (best-effort so main message delivery still succeeds)
+  try {
+    const hour = (new Date().getUTCHours() + 7) % 24;
+    let greeting = 'Hi';
+    if (hour >= 5 && hour < 12) greeting = 'Good morning';
+    else if (hour >= 12 && hour < 18) greeting = 'Good afternoon';
+    else greeting = 'Good evening';
 
-  await resend.emails.send({
-    from: 'Khoa Ngo <noreply@zoskisk.com>',
-    to: email,
-    subject: 'Thank You for Your Message',
-    text: `${greeting} ${name},\n\nI've received your message and will get back to you as soon as possible.\n\nBest regards,\nKhoa Ngo / ZSK`,
-  });
+    await resend.emails.send({
+      from: 'Khoa Ngo <noreply@zoskisk.com>',
+      to: email,
+      subject: 'Thank You for Your Message',
+      text: `${greeting} ${name},\n\nI've received your message and will get back to you as soon as possible.\n\nBest regards,\nKhoa Ngo / ZSK`,
+    });
+  } catch {
+    // ignore auto-reply failure
+  }
 
-  return new Response(JSON.stringify({ ok: true }), {
-    status: 200,
-    headers: { 'Content-Type': 'application/json' },
-  });
+  return jsonResponse({ ok: true }, 200);
 };

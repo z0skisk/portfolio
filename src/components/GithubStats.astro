@@ -13,10 +13,14 @@ import "../styles/components/github-stats.css";
 </div>
 
 <script>
-  import { fetchRecentPushes, type Push } from '../scripts/utils/github';
+  import {
+    fetchRecentPushes,
+    readCachedPushes,
+    writeCachedPushes,
+    type Push,
+  } from '../scripts/utils/github';
+  import { formatTimeAgo } from '../scripts/utils/time';
 
-  const CACHE_KEY = 'gh_activity_cache_v2';
-  const CACHE_EXPIRY = 10 * 60 * 1000; // 10 minutes
   const LIMIT = 3;
 
   function reveal(sectionEl: HTMLElement, containerEl: HTMLElement) {
@@ -31,44 +35,25 @@ import "../styles/components/github-stats.css";
 
     if (!sectionEl || !containerEl || !listEl) return;
 
+    const freshCache = readCachedPushes(false);
+    if (freshCache) {
+      renderActivity(listEl, freshCache.slice(0, LIMIT));
+      reveal(sectionEl, containerEl);
+      return;
+    }
+
     try {
-      const cachedStr = localStorage.getItem(CACHE_KEY);
-      if (cachedStr) {
-        const cached = JSON.parse(cachedStr);
-        if (
-          Date.now() - cached.timestamp < CACHE_EXPIRY &&
-          Array.isArray(cached?.data) &&
-          cached.data.length > 0
-        ) {
-          renderActivity(listEl, cached.data);
-          reveal(sectionEl, containerEl);
-          return;
-        }
-      }
-
       const pushes = await fetchRecentPushes(LIMIT);
-
       if (pushes.length > 0) {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({
-          timestamp: Date.now(),
-          data: pushes,
-        }));
-
+        writeCachedPushes(pushes);
         renderActivity(listEl, pushes);
         reveal(sectionEl, containerEl);
       }
     } catch {
-      const cachedStr = localStorage.getItem(CACHE_KEY);
-      if (cachedStr) {
-        try {
-          const cached = JSON.parse(cachedStr);
-          if (Array.isArray(cached?.data) && cached.data.length > 0) {
-            renderActivity(listEl, cached.data);
-            reveal(sectionEl, containerEl);
-          }
-        } catch {
-          // ignore invalid cache
-        }
+      const staleCache = readCachedPushes(true);
+      if (staleCache) {
+        renderActivity(listEl, staleCache.slice(0, LIMIT));
+        reveal(sectionEl, containerEl);
       }
     }
   }
@@ -101,28 +86,12 @@ import "../styles/components/github-stats.css";
 
       const time = document.createElement('span');
       time.className = 'gh-activity__time';
-      time.textContent = timeAgo(new Date(push.time));
+      time.textContent = formatTimeAgo(new Date(push.time));
 
       row.append(repoName, divider, msg, time);
       item.appendChild(row);
       listEl.appendChild(item);
     }
-  }
-
-  function timeAgo(date: Date): string {
-    const s = Math.floor((Date.now() - date.getTime()) / 1000);
-    const units: [number, string][] = [
-      [31536000, 'y'],
-      [2592000, 'mo'],
-      [86400, 'd'],
-      [3600, 'h'],
-      [60, 'm'],
-    ];
-    for (const [n, label] of units) {
-      const v = Math.floor(s / n);
-      if (v >= 1) return `${v}${label} ago`;
-    }
-    return 'just now';
   }
 
   fetchGitHubActivity();

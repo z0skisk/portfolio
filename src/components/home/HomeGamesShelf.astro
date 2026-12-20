@@ -1,0 +1,65 @@
+---
+import { games } from '../../content/shelf';
+---
+
+<section id="games" class="section section--frame">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">also</p>
+        <h2 class="section-head__title">games</h2>
+        <div class="accent-bar"></div>
+      </div>
+      <span class="section-head__hint">click a cover for notes</span>
+    </div>
+
+    <div id="interests" class="games-intro">
+      <slot />
+    </div>
+
+    <ul class="shelf-grid" aria-label="Favourite games">
+      {games.map((game, i) => (
+        <li class="shelf-card">
+          <button
+            type="button"
+            class="shelf-card__btn"
+            data-shelf-index={i}
+            aria-label={`Read note about ${game.title}`}
+          >
+            <div class="shelf-card__frame">
+              <img
+                src={game.cover}
+                alt={`${game.title} cover`}
+                class="shelf-card__img"
+                width="600"
+                height="900"
+                loading="eager"
+              />
+            </div>
+            <div class="shelf-card__meta">
+              <span class="shelf-card__title">{game.title}</span>
+              <span class="shelf-card__short">{game.short}</span>
+            </div>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<div id="shelf-modal" class="shelf-modal" hidden role="dialog" aria-modal="true" aria-labelledby="shelf-modal-title">
+  <div class="shelf-modal__backdrop" data-shelf-close></div>
+  <div class="shelf-modal__dialog" tabindex="-1">
+    <button type="button" class="shelf-modal__close" data-shelf-close aria-label="Close">×</button>
+    <div class="shelf-modal__media">
+      <img id="shelf-modal-img" class="shelf-modal__img" src="" alt="" />
+    </div>
+    <div class="shelf-modal__body">
+      <h3 id="shelf-modal-title" class="shelf-modal__title"></h3>
+      <p id="shelf-modal-note" class="shelf-modal__note"></p>
+      <p class="shelf-modal__scroll-hint">scroll to next</p>
+      <p class="shelf-modal__swipe-hint">swipe left or right</p>
+    </div>
+  </div>
+</div>
+<script id="shelf-data" type="application/json" is:inline set:html={JSON.stringify(games)} />

@@ -1,15 +1,15 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
 import { projects } from '../content/projects';
+import { getGroupedBlogPosts } from '../scripts/utils/blogs';
 import '../styles/components/terminal.css';
 
-const allBlogs = await getCollection('blogs');
-const enBlogs = allBlogs
-  .filter((post: CollectionEntry<'blogs'>) => post.id.endsWith('/en.md') && !post.data.tags.includes('upcoming'))
-  .map((post: CollectionEntry<'blogs'>) => ({
-    slug: post.id.split('/')[0],
-    title: post.data.title,
-    url: `/blogs/en/${post.id.split('/')[0]}`
+const groups = await getGroupedBlogPosts();
+const enBlogs = groups
+  .filter((g) => !g.isUpcoming && g.en)
+  .map((g) => ({
+    slug: g.slug,
+    title: g.en!.data.title,
+    url: `/blogs/en/${g.slug}`
   }));
 
 const terminalData = {

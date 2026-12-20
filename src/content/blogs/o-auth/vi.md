@@ -5,11 +5,11 @@ date: 2026-01-15
 tags: ["OAuth", "base-knowledge", "short-post"]
 ---
 
-# OAuth là gì?
+## OAuth là gì?
 
 OAuth là một chuẩn mở quy định luồng uỷ quyền (authorization flow) giữa các hệ thống. Ứng dụng/web có thể lấy token để uỷ quyền truy cập, tài nguyên của người dùng từ hệ thống khác mà ứng dụng/web cần mà không cần biết mật khẩu của người dùng. Thay vì yêu cầu ứng dụng bên thứ ba lưu trữ thông tin đăng nhập của người dùng, OAuth cho phép người dùng cấp quyền trực tiếp, và ứng dụng chỉ nhận được một access token đại diện cho quyền truy cập đó.
 
-# OAuth dùng để làm gì?
+## OAuth dùng để làm gì?
 
 Ví dụ như google calendar, google drive, gmail.
 
@@ -23,7 +23,7 @@ Web (Javascript) từ ứng dụng trên máy của khách (client):
 
 ![Google OAuth 2.0 communicate](/assets/blogs/o-auth/1.png)
 
-# Các bước:
+## Các bước:
 
 - Đầu tiên khi người dùng truy cập vào ứng dụng/ web cần tài nguyên từ google, ứng dùng này sẽ gửi một `Authorization request` tới google servers, trong request này còn gồm có thông tin người dùng nào, tài nguyên nào mà ứng dụng cần để truy cập.
 
@@ -60,6 +60,6 @@ Web (Javascript) từ ứng dụng trên máy của khách (client):
 
 - Authorization là cấp quyền, Authentication là xác thực.
 
-# Nguồn:
+## Nguồn:
 
 [Sử dụng OAuth 2.0 để truy cập API google](https://developers.google.com/identity/protocols/oauth2?hl=vi#1.-obtain-oauth-2.0-credentials-from-the-dynamic_data.setvar.console_name.)

@@ -150,17 +150,20 @@ export function initBlogController(): void {
       els.allButton?.classList.add('is-active');
       update(state, { filters: [] }, els.cards, els);
     } else {
-      filterBtn.classList.toggle('is-active');
+      const nextActive = !filterBtn.classList.contains('is-active');
 
-      // Sync duplicate button (tag pill inside a blog card acts as filter too)
-      const duplicate = els.filterButtons.find(
-        b => b !== els.allButton && b !== filterBtn && b.getAttribute('data-filter') === filter
+      // Sync all matching pills (top filter bar + card tag pills)
+      els.filterButtons
+        .filter(b => b !== els.allButton && b.getAttribute('data-filter') === filter)
+        .forEach(b => b.classList.toggle('is-active', nextActive));
+
+      const activeFilters = Array.from(
+        new Set(
+          els.filterButtons
+            .filter(b => b !== els.allButton && b.classList.contains('is-active'))
+            .map(b => b.getAttribute('data-filter') as string)
+        )
       );
-      duplicate?.classList.toggle('is-active');
-
-      const activeFilters = els.filterButtons
-        .filter(b => b !== els.allButton && b.classList.contains('is-active'))
-        .map(b => b.getAttribute('data-filter') as string);
 
       els.allButton?.classList.toggle('is-active', activeFilters.length === 0);
       update(state, { filters: activeFilters }, els.cards, els);

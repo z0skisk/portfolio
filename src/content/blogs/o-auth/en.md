@@ -5,11 +5,11 @@ date: 2026-01-15
 tags: ["OAuth", "base-knowledge", "short-post"]
 ---
 
-# What is OAuth?
+## What is OAuth?
 
 OAuth is an open standard for authorization between systems. It lets an application obtain a token to access a user's resources from another system without ever knowing the user's password. Instead of forcing third-party apps to store login credentials, OAuth lets users grant access directly, and the app receives an access token that represents that permission.
 
-# What is OAuth used for?
+## What is OAuth used for?
 
 Examples include Google Calendar, Google Drive, and Gmail.
 
@@ -23,7 +23,7 @@ Client-side flow in JavaScript:
 
 ![Google OAuth 2.0 communicate](/assets/blogs/o-auth/1.png)
 
-# Steps:
+## Steps:
 
 - First, when a user opens an app that needs Google resources, the app sends an `Authorization request` to Google's servers. The request includes which user and which resources it wants to access.
 
@@ -59,6 +59,6 @@ Client-side flow in JavaScript:
 
 - Authorization is granting permissions. Authentication is verifying identity.
 
-# Source:
+## Source:
 
 [Using OAuth 2.0 to access Google APIs](https://developers.google.com/identity/protocols/oauth2?hl=en#1.-obtain-oauth-2.0-credentials-from-the-dynamic_data.setvar.console_name.)

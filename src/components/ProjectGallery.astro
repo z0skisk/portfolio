@@ -1,0 +1,71 @@
+---
+import type { ProjectGalleryVersion } from '../content/projects';
+
+interface Props {
+  title: string;
+  versions: ProjectGalleryVersion[];
+  maxPreviewTiles?: number;
+}
+
+const { title, versions, maxPreviewTiles = 4 } = Astro.props;
+const initialVersion = versions[0];
+const hasMultipleVersions = versions.length > 1;
+const previewImages = initialVersion ? initialVersion.images.slice(0, maxPreviewTiles) : [];
+const extraCount = initialVersion ? Math.max(0, initialVersion.images.length - maxPreviewTiles) : 0;
+---
+
+{initialVersion && (
+  <div
+    class="project-card__gallery"
+    data-versions={JSON.stringify(versions)}
+    data-title={title}
+  >
+    {hasMultipleVersions && (
+      <div class="project-gallery__versions" role="tablist" aria-label={`${title} versions`}>
+        {versions.map((ver, vi) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={['project-gallery__version-btn', { 'is-active': vi === 0 }]}
+            data-version-index={vi}
+            aria-selected={vi === 0 ? 'true' : 'false'}
+          >
+            {ver.label}
+          </button>
+        ))}
+      </div>
+    )}
+    <div class="project-gallery__grid" data-count={previewImages.length}>
+      {previewImages.map((src, ti) => {
+        const caption = initialVersion.captions?.[ti];
+        const label = caption
+          ? `${title} (${initialVersion.label}) ${caption}`
+          : `${title} (${initialVersion.label}) screenshot ${ti + 1}`;
+        return (
+          <button
+            type="button"
+            class:list={[
+              'project-gallery__tile',
+              { 'project-gallery__tile--wide': previewImages.length === 3 && ti === 0 },
+            ]}
+            data-image-index={ti}
+            aria-label={`Open ${label}`}
+          >
+            <img
+              src={src}
+              alt={label}
+              class="project-gallery__thumb"
+              loading="lazy"
+            />
+            {caption && (
+              <span class="project-gallery__caption">{caption}</span>
+            )}
+            {ti === maxPreviewTiles - 1 && extraCount > 0 && (
+              <span class="project-gallery__more">+{extraCount}</span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+)}

@@ -5,8 +5,6 @@ date: 2026-01-15
 tags: ["code", "base-knowledge"]
 ---
 
-# Synchronous and Asynchronous Code Flow
-
 ## What is synchronous code?
 
 Synchronous code runs line by line. Each line must finish before the next one starts. If a line takes a long time, everything else has to wait.

@@ -11,6 +11,9 @@ import { attachModalNavigation } from './utils/modal-nav';
 export function createLightbox(images: string[], initialIndex: number = 0, captions?: string[]): void {
   const lightbox = document.createElement('div');
   lightbox.className = 'lightbox';
+  lightbox.setAttribute('role', 'dialog');
+  lightbox.setAttribute('aria-modal', 'true');
+  lightbox.setAttribute('aria-label', 'Image viewer');
 
   let currentIndex = initialIndex;
   const hasMultipleImages = images.length > 1;
@@ -27,26 +30,73 @@ export function createLightbox(images: string[], initialIndex: number = 0, capti
     return cap ? `${cap} (${idx + 1} of ${images.length})` : `Image ${idx + 1} of ${images.length}`;
   };
 
+  const backdrop = document.createElement('div');
+  backdrop.className = 'lightbox__backdrop';
+  lightbox.appendChild(backdrop);
+
+  let counterEl: HTMLDivElement | null = null;
+  if (hasMultipleImages) {
+    counterEl = document.createElement('div');
+    counterEl.className = 'lightbox__counter';
+    counterEl.textContent = formatCounter(currentIndex);
+    lightbox.appendChild(counterEl);
+  }
+
+  const content = document.createElement('div');
+  content.className = 'lightbox__content';
+
+  const viewport = document.createElement('div');
+  viewport.className = 'lightbox__viewport';
+
+  const imgEl = document.createElement('img');
+  imgEl.className = 'lightbox__image';
+  imgEl.src = images[currentIndex];
+  imgEl.alt = formatAlt(currentIndex);
+  viewport.appendChild(imgEl);
+  content.appendChild(viewport);
+
+  const bottomBar = document.createElement('div');
+  bottomBar.className = 'lightbox__bottom-bar';
+
+  if (hasMultipleImages) {
+    const scrollHint = document.createElement('span');
+    scrollHint.className = 'lightbox__hint lightbox__hint--scroll';
+    scrollHint.textContent = 'scroll to next';
+
+    const swipeHint = document.createElement('span');
+    swipeHint.className = 'lightbox__hint lightbox__hint--swipe';
+    swipeHint.textContent = 'swipe left or right';
+
+    bottomBar.append(scrollHint, swipeHint);
+  }
+
+  const pill = document.createElement('div');
+  pill.className = 'lightbox__bottom-bar__pill';
+
+  const backBtn = document.createElement('button');
+  backBtn.type = 'button';
+  backBtn.className = 'lightbox__back btn btn--ghost btn--sm';
+  backBtn.setAttribute('aria-label', 'Back');
+  backBtn.textContent = 'back';
+
+  pill.appendChild(backBtn);
+  bottomBar.appendChild(pill);
+  content.appendChild(bottomBar);
+  lightbox.appendChild(content);
+
   const syncViewportMode = (): void => {
-    const viewport = lightbox.querySelector('.lightbox__viewport') as HTMLElement | null;
-    const img = lightbox.querySelector('.lightbox__image') as HTMLImageElement | null;
-    if (!viewport || !img || !img.naturalWidth || !img.naturalHeight) return;
-    const isTall = img.naturalHeight > img.naturalWidth * 1.25;
+    if (!imgEl.naturalWidth || !imgEl.naturalHeight) return;
+    const isTall = imgEl.naturalHeight > imgEl.naturalWidth * 1.25;
     viewport.classList.toggle('lightbox__viewport--scroll', isTall);
     if (isTall) viewport.scrollTop = 0;
   };
 
   const updateImage = (): void => {
-    const img = lightbox.querySelector('.lightbox__image') as HTMLImageElement | null;
-    const counter = lightbox.querySelector('.lightbox__counter');
-
-    if (img) {
-      img.src = images[currentIndex];
-      img.alt = formatAlt(currentIndex);
-      if (img.complete && img.naturalWidth > 0) syncViewportMode();
-    }
-    if (counter) {
-      counter.textContent = formatCounter(currentIndex);
+    imgEl.src = images[currentIndex];
+    imgEl.alt = formatAlt(currentIndex);
+    if (imgEl.complete && imgEl.naturalWidth > 0) syncViewportMode();
+    if (counterEl) {
+      counterEl.textContent = formatCounter(currentIndex);
     }
   };
 
@@ -68,37 +118,11 @@ export function createLightbox(images: string[], initialIndex: number = 0, capti
     lightbox.remove();
   };
 
-  // Build lightbox HTML
-  lightbox.innerHTML = `
-    <div class="lightbox__backdrop"></div>
-    ${hasMultipleImages ? `
-      <div class="lightbox__counter">${formatCounter(currentIndex)}</div>
-    ` : ''}
-    <div class="lightbox__content">
-      <div class="lightbox__viewport">
-        <img src="${images[currentIndex]}" class="lightbox__image" alt="${formatAlt(currentIndex)}">
-      </div>
-      <div class="lightbox__bottom-bar">
-        ${hasMultipleImages ? `
-          <span class="lightbox__hint lightbox__hint--scroll">scroll to next</span>
-          <span class="lightbox__hint lightbox__hint--swipe">swipe left or right</span>
-        ` : ''}
-        <div class="lightbox__bottom-bar__pill">
-          <button class="lightbox__back btn btn--ghost btn--sm" aria-label="Back">back</button>
-        </div>
-      </div>
-    </div>
-  `;
-
   document.body.style.overflow = 'hidden';
   document.body.appendChild(lightbox);
 
-  const viewport = lightbox.querySelector('.lightbox__viewport') as HTMLElement | null;
-  const initialImg = lightbox.querySelector('.lightbox__image') as HTMLImageElement | null;
-  if (initialImg) {
-    initialImg.addEventListener('load', syncViewportMode);
-    if (initialImg.complete && initialImg.naturalWidth > 0) syncViewportMode();
-  }
+  imgEl.addEventListener('load', syncViewportMode);
+  if (imgEl.complete && imgEl.naturalWidth > 0) syncViewportMode();
 
   cleanupFunctions.push(
     attachModalNavigation({
@@ -109,23 +133,19 @@ export function createLightbox(images: string[], initialIndex: number = 0, capti
       onNext: showNext,
       onClose: close,
       canWheelScroll: (e) => {
-        if (!viewport || !viewport.classList.contains('lightbox__viewport--scroll')) return false;
+        if (!viewport.classList.contains('lightbox__viewport--scroll')) return false;
         if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return false;
         if (viewport.scrollHeight <= viewport.clientHeight + 2) return false;
         if (e.deltaY > 0) return viewport.scrollTop + viewport.clientHeight < viewport.scrollHeight - 2;
         if (e.deltaY < 0) return viewport.scrollTop > 2;
         return false;
       },
-      allowVerticalArrows: () => !viewport?.classList.contains('lightbox__viewport--scroll'),
+      allowVerticalArrows: () => !viewport.classList.contains('lightbox__viewport--scroll'),
     })
   );
 
-  // Close handlers
-  const backdrop = lightbox.querySelector('.lightbox__backdrop');
-  const backBtn = lightbox.querySelector('.lightbox__back');
-
-  backdrop?.addEventListener('click', close);
-  backBtn?.addEventListener('click', close);
+  backdrop.addEventListener('click', close);
+  backBtn.addEventListener('click', close);
 }
 
 /**

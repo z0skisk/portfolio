@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../components/BaseLayout.astro';
+import ProjectGallery from '../components/ProjectGallery.astro';
 import '../styles/pages/projects.css';
 import { projects } from '../content/projects';
+import { BLOCK_COLORS } from '../scripts/utils/palette';
 
-const BLOCK_COLORS = ['pink', 'amber', 'mint', 'lavender', 'coral', 'cream'];
 const [leadProject, ...restProjects] = projects;
-const MAX_PREVIEW_TILES = 4;
 const slugify = (text: string) =>
   text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
@@ -28,13 +28,9 @@ const slugify = (text: string) =>
       <div class="projects-layout">
         {leadProject && (() => {
           const versions = (leadProject.versions ?? []).filter(v => v.images.length > 0);
-          const initialVersion = versions[0];
-          const hasMultipleVersions = versions.length > 1;
-          const previewImages = initialVersion ? initialVersion.images.slice(0, MAX_PREVIEW_TILES) : [];
-          const extraCount = initialVersion ? Math.max(0, initialVersion.images.length - MAX_PREVIEW_TILES) : 0;
-          const hasLinks = Boolean(leadProject.links.live || leadProject.links.source);
-          const hasGallery = Boolean(initialVersion);
+          const hasGallery = versions.length > 0;
           const hasHighlights = Boolean(leadProject.highlights?.length);
+          const hasLinks = Boolean(leadProject.links.live || leadProject.links.source);
           return (
             <article
               id={slugify(leadProject.title)}
@@ -46,162 +42,57 @@ const slugify = (text: string) =>
               ]}
               data-index={0}
             >
-              {hasGallery ? (
-                <>
-                  <header class="project-card__header">
-                    <h2>{leadProject.title}</h2>
-                    <span class="project-card__period">{leadProject.period}</span>
-                  </header>
+              <header class="project-card__header">
+                <h2>{leadProject.title}</h2>
+                <span class="project-card__period">{leadProject.period}</span>
+              </header>
 
-                  <p class="project-card__description">{leadProject.description}</p>
+              <p class="project-card__description">{leadProject.description}</p>
 
-                  {hasHighlights && (
-                    <ul class="project-card__highlights" aria-label={`${leadProject.title} highlights`}>
-                      {leadProject.highlights!.map(item => (
-                        <li>{item}</li>
-                      ))}
-                    </ul>
-                  )}
-
-                  <div class="project-card__footer">
-                    <ul class="project-card__tech">
-                      {leadProject.tech.map(tech => (
-                        <li>
-                          <a href={tech.url} target="_blank" rel="noopener" class="pill">
-                            {tech.name}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {hasLinks && (
-                      <div class="project-card__links">
-                        {leadProject.links.live && (
-                          <a href={leadProject.links.live} target="_blank" rel="noopener" class="project-card__cta project-card__cta--primary">
-                            Live Demo ↗
-                          </a>
-                        )}
-                        {leadProject.links.source && (
-                          <a
-                            href={leadProject.links.source}
-                            target="_blank"
-                            rel="noopener"
-                            class:list={[
-                              'project-card__cta',
-                              leadProject.links.live ? 'project-card__cta--secondary' : 'project-card__cta--primary',
-                            ]}
-                          >
-                            Source ↗
-                          </a>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div
-                    class="project-card__gallery"
-                    data-versions={JSON.stringify(versions)}
-                    data-title={leadProject.title}
-                  >
-                    {hasMultipleVersions && (
-                      <div class="project-gallery__versions" role="tablist" aria-label={`${leadProject.title} versions`}>
-                        {versions.map((ver, vi) => (
-                          <button
-                            type="button"
-                            role="tab"
-                            class:list={['project-gallery__version-btn', { 'is-active': vi === 0 }]}
-                            data-version-index={vi}
-                            aria-selected={vi === 0 ? 'true' : 'false'}
-                          >
-                            {ver.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    <div class="project-gallery__grid" data-count={previewImages.length}>
-                      {previewImages.map((src, ti) => {
-                        const caption = initialVersion.captions?.[ti];
-                        const label = caption
-                          ? `${leadProject.title} (${initialVersion.label}) ${caption}`
-                          : `${leadProject.title} (${initialVersion.label}) screenshot ${ti + 1}`;
-                        return (
-                          <button
-                            type="button"
-                            class:list={['project-gallery__tile', { 'project-gallery__tile--wide': previewImages.length === 3 && ti === 0 }]}
-                            data-image-index={ti}
-                            aria-label={`Open ${label}`}
-                          >
-                            <img
-                              src={src}
-                              alt={label}
-                              class="project-gallery__thumb"
-                              loading="lazy"
-                            />
-                            {caption && (
-                              <span class="project-gallery__caption">{caption}</span>
-                            )}
-                            {ti === MAX_PREVIEW_TILES - 1 && extraCount > 0 && (
-                              <span class="project-gallery__more">+{extraCount}</span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <header class="project-card__header">
-                    <h2>{leadProject.title}</h2>
-                    <span class="project-card__period">{leadProject.period}</span>
-                  </header>
-
-                  <p class="project-card__description">{leadProject.description}</p>
-
-                  {hasHighlights && (
-                    <ul class="project-card__highlights" aria-label={`${leadProject.title} highlights`}>
-                      {leadProject.highlights!.map(item => (
-                        <li>{item}</li>
-                      ))}
-                    </ul>
-                  )}
-
-                  <div class="project-card__footer">
-                    <ul class="project-card__tech">
-                      {leadProject.tech.map(tech => (
-                        <li>
-                          <a href={tech.url} target="_blank" rel="noopener" class="pill">
-                            {tech.name}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {hasLinks && (
-                      <div class="project-card__links">
-                        {leadProject.links.live && (
-                          <a href={leadProject.links.live} target="_blank" rel="noopener" class="project-card__cta project-card__cta--primary">
-                            Live Demo ↗
-                          </a>
-                        )}
-                        {leadProject.links.source && (
-                          <a
-                            href={leadProject.links.source}
-                            target="_blank"
-                            rel="noopener"
-                            class:list={[
-                              'project-card__cta',
-                              leadProject.links.live ? 'project-card__cta--secondary' : 'project-card__cta--primary',
-                            ]}
-                          >
-                            Source ↗
-                          </a>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </>
+              {hasHighlights && (
+                <ul class="project-card__highlights" aria-label={`${leadProject.title} highlights`}>
+                  {leadProject.highlights!.map(item => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
               )}
+
+              <div class="project-card__footer">
+                <ul class="project-card__tech">
+                  {leadProject.tech.map(tech => (
+                    <li>
+                      <a href={tech.url} target="_blank" rel="noopener" class="pill">
+                        {tech.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+
+                {hasLinks && (
+                  <div class="project-card__links">
+                    {leadProject.links.live && (
+                      <a href={leadProject.links.live} target="_blank" rel="noopener" class="project-card__cta project-card__cta--primary">
+                        Live Demo ↗
+                      </a>
+                    )}
+                    {leadProject.links.source && (
+                      <a
+                        href={leadProject.links.source}
+                        target="_blank"
+                        rel="noopener"
+                        class:list={[
+                          'project-card__cta',
+                          leadProject.links.live ? 'project-card__cta--secondary' : 'project-card__cta--primary',
+                        ]}
+                      >
+                        Source ↗
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {hasGallery && <ProjectGallery title={leadProject.title} versions={versions} />}
             </article>
           );
         })()}
@@ -209,10 +100,6 @@ const slugify = (text: string) =>
         <div class="project-masonry">
           {restProjects.map((project, i) => {
             const versions = (project.versions ?? []).filter(v => v.images.length > 0);
-            const initialVersion = versions[0];
-            const hasMultipleVersions = versions.length > 1;
-            const previewImages = initialVersion ? initialVersion.images.slice(0, MAX_PREVIEW_TILES) : [];
-            const extraCount = initialVersion ? Math.max(0, initialVersion.images.length - MAX_PREVIEW_TILES) : 0;
             const hasLinks = Boolean(project.links.live || project.links.source);
             const colorClass = `block--${BLOCK_COLORS[(i + 1) % BLOCK_COLORS.length]}`;
 
@@ -233,58 +120,7 @@ const slugify = (text: string) =>
                   </ul>
                 )}
 
-                {initialVersion && (
-                  <div
-                    class="project-card__gallery"
-                    data-versions={JSON.stringify(versions)}
-                    data-title={project.title}
-                  >
-                    {hasMultipleVersions && (
-                      <div class="project-gallery__versions" role="tablist" aria-label={`${project.title} versions`}>
-                        {versions.map((ver, vi) => (
-                          <button
-                            type="button"
-                            role="tab"
-                            class:list={['project-gallery__version-btn', { 'is-active': vi === 0 }]}
-                            data-version-index={vi}
-                            aria-selected={vi === 0 ? 'true' : 'false'}
-                          >
-                            {ver.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    <div class="project-gallery__grid" data-count={previewImages.length}>
-                      {previewImages.map((src, ti) => {
-                        const caption = initialVersion.captions?.[ti];
-                        const label = caption
-                          ? `${project.title} (${initialVersion.label}) ${caption}`
-                          : `${project.title} (${initialVersion.label}) screenshot ${ti + 1}`;
-                        return (
-                          <button
-                            type="button"
-                            class:list={['project-gallery__tile', { 'project-gallery__tile--wide': previewImages.length === 3 && ti === 0 }]}
-                            data-image-index={ti}
-                            aria-label={`Open ${label}`}
-                          >
-                            <img
-                              src={src}
-                              alt={label}
-                              class="project-gallery__thumb"
-                              loading="lazy"
-                            />
-                            {caption && (
-                              <span class="project-gallery__caption">{caption}</span>
-                            )}
-                            {ti === MAX_PREVIEW_TILES - 1 && extraCount > 0 && (
-                              <span class="project-gallery__more">+{extraCount}</span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                {versions.length > 0 && <ProjectGallery title={project.title} versions={versions} />}
 
                 <ul class="project-card__tech">
                   {project.tech.map(tech => (
@@ -323,31 +159,6 @@ const slugify = (text: string) =>
           })}
         </div>
       </div>
-
-      <script is:inline>
-        (function () {
-          var palette = ['pink', 'amber', 'mint', 'lavender', 'coral', 'cream'];
-          var cards = document.querySelectorAll('.projects-layout .project-card');
-          var pool = [];
-          var prev = '';
-          cards.forEach(function (card) {
-            if (!pool.length) {
-              pool = palette.slice();
-              for (var i = pool.length - 1; i > 0; i--) {
-                var j = Math.floor(Math.random() * (i + 1));
-                var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
-              }
-              if (prev && pool[pool.length - 1] === prev && pool.length > 1) {
-                var k = pool[0]; pool[0] = pool[pool.length - 1]; pool[pool.length - 1] = k;
-              }
-            }
-            var color = pool.pop();
-            prev = color;
-            palette.forEach(function (c) { card.classList.remove('block--' + c); });
-            card.classList.add('block--' + color);
-          });
-        })();
-      </script>
     </div>
   </section>
 </BaseLayout>
@@ -377,5 +188,7 @@ const slugify = (text: string) =>
 
 <script>
   import { initProjectCards } from '../scripts/project-card';
+  import { shuffleBlockColors } from '../scripts/utils/palette';
+  shuffleBlockColors('.projects-layout .project-card');
   initProjectCards();
 </script>

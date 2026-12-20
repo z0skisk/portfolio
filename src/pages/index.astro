@@ -1,11 +1,12 @@
 ---
 import BaseLayout from "../components/BaseLayout.astro";
-import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
-import { marked } from "marked";
-import GithubStats from "../components/GithubStats.astro";
-import { projects } from "../content/projects";
-import { games } from "../content/shelf";
+import HomeHero from "../components/home/HomeHero.astro";
+import HomeFeaturedProjects from "../components/home/HomeFeaturedProjects.astro";
+import HomeTimeline from "../components/home/HomeTimeline.astro";
+import HomeGamesShelf from "../components/home/HomeGamesShelf.astro";
+import { getEntry, render } from "astro:content";
 import { getReadingTime } from "../scripts/utils/reading-time";
+import { getGroupedBlogPosts } from "../scripts/utils/blogs";
 import "../styles/pages/home.css";
 
 const aboutEntry = await getEntry("home", "about");
@@ -16,36 +17,14 @@ const { Content: InterestsContent } = interestsEntry
   ? await render(interestsEntry)
   : { Content: null };
 
-const featuredProjects = projects.slice(0, 3);
-const DOSSIER_COLORS = ['cream', 'amber', 'pink', 'mint', 'lavender', 'coral'];
-const TAB_OFFSETS = ['0%', '20%', '40%', '10%', '30%', '48%', '16%'];
-
-// Latest 3 EN blog posts for home preview
-type BlogPost = CollectionEntry<'blogs'>;
-const allPostsRaw = await getCollection('blogs');
-const postsBySlug = new Map<string, { en?: BlogPost; vi?: BlogPost }>();
-allPostsRaw.forEach((post: BlogPost) => {
-  const slug = post.id.split('/')[0];
-  const lang = post.id.endsWith('/en.md') ? 'en' : 'vi';
-  if (!postsBySlug.has(slug)) postsBySlug.set(slug, {});
-  postsBySlug.get(slug)![lang] = post;
-});
-const latestBlogs = Array.from(postsBySlug.entries())
-  .filter(([, group]) => group.en)
-  .map(([slug, group]) => ({
-    slug,
-    post: group.en!,
-    readingTime: getReadingTime(group.en!.body),
-  }))
-  .sort((a, b) => new Date(b.post.data.date).getTime() - new Date(a.post.data.date).getTime())
-  .slice(0, 3);
+const latestBlogs = (await getGroupedBlogPosts()).slice(0, 3).map((group) => ({
+  slug: group.slug,
+  post: group.en!,
+  readingTime: getReadingTime(group.en!.body),
+}));
 
 function formatShortDate(date: Date): string {
   return new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
-}
-
-function parseMarkdown(text: string): string {
-  return marked.parseInline(text) as string;
 }
 ---
 
@@ -55,127 +34,8 @@ function parseMarkdown(text: string): string {
   keywords="Khoa Ngo, Khoa, zsk, zosk ,zoskisk, web developer, portfolio, JavaScript, TypeScript, Node.js, Docker, C#, .NET, software engineer, Vietnam developer, self-host"
   currentPage="home"
 >
-  <section class="hero">
-    <div class="container">
-      <div class="hero__stage">
-        <div class="hero__pin hero__pin--note block--lavender" data-draggable>
-          <span class="hero__pin-label">THIS SITE</span>
-          <span class="hero__pin-title">zoskisk.com</span>
-          <span class="hero__pin-sub">astro, ts &amp; experiments</span>
-        </div>
-
-        <a href="/projects" class="hero__pin hero__pin--ship block--mint" data-draggable>
-          <span class="hero__pin-label">LATEST SHIP</span>
-          <span class="hero__pin-title">OLED care</span>
-          <span class="hero__pin-sub">true-black extension →</span>
-        </a>
-
-        <div class="hero__center">
-          <p class="eyebrow hero__eyebrow-center">Ho Chi Minh City, Vietnam</p>
-          <h1 id="hero-title" class="hero__title is-typing">Hi there,&#10;I'm Khoa.</h1>
-          <ul class="hero__roles" aria-label="Roles">
-            <li class="hero__role block--pink">developer</li>
-            <li class="hero__role block--amber">gamer</li>
-            <li class="hero__role block--mint">side projects</li>
-          </ul>
-          <p class="hero__lead">
-            I build for the web, <span class="scribble-under">ship side projects &amp; small tools</span>, and write notes here. Good things take time.
-          </p>
-          <div class="hero__actions">
-            <a href="/projects" class="btn btn--primary">view projects →</a>
-            <a href="/contact" class="btn btn--frame">say hi</a>
-            <span class="hero__hint">press <kbd>`</kbd> for terminal</span>
-          </div>
-        </div>
-
-        <a href="#games" class="hero__pin hero__pin--ticket block--pink" data-draggable>
-          <span class="hero__pin-label">GAMING</span>
-          <span class="hero__pin-title">Valorant</span>
-          <span class="hero__pin-sub">diamond 3, climbing ascendant →</span>
-        </a>
-
-        <a href="#featured-projects" class="hero__pin hero__pin--start block--amber" data-draggable>
-          <span class="hero__pin-label">EXPLORE</span>
-          <span class="hero__pin-title">let's start ↓</span>
-          <span class="hero__pin-sub">projects, notes &amp; games</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section id="featured-projects" class="section section--frame">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">stuff i made</p>
-          <h2 class="section-head__title">projects</h2>
-          <div class="accent-bar"></div>
-        </div>
-        <a href="/projects" class="section-head__link">all {projects.length} projects →</a>
-      </div>
-
-      <div class="featured-grid">
-        {featuredProjects.map((project, i) => (
-          <article class:list={['featured-card', `block--${i === 0 ? 'pink' : i === 1 ? 'amber' : 'mint'}`, { 'featured-card--lead': i === 0 }]}>
-            <div class="featured-card__top">
-              <span class="featured-card__period">{project.period}</span>
-              <h3 class="featured-card__title">{project.title}</h3>
-            </div>
-            <p class="featured-card__desc">{i === 0 ? project.description : (project.summary ?? project.description)}</p>
-            <div class="featured-card__footer">
-              <ul class="featured-card__tech" aria-label={`${project.title} tech stack`}>
-                {project.tech.slice(0, i === 0 ? 5 : 4).map((tech) => (
-                  <li class="featured-card__tag">{tech.name}</li>
-                ))}
-              </ul>
-              {(project.links.live || project.links.source) && (
-                <div class="featured-card__links">
-                  {project.links.live && (
-                    <a href={project.links.live} target="_blank" rel="noopener" class="featured-card__link featured-card__link--primary">
-                      Live Demo ↗
-                    </a>
-                  )}
-                  {project.links.source && (
-                    <a
-                      href={project.links.source}
-                      target="_blank"
-                      rel="noopener"
-                      class:list={[
-                        'featured-card__link',
-                        project.links.live ? 'featured-card__link--secondary' : 'featured-card__link--primary',
-                      ]}
-                    >
-                      Source ↗
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <script is:inline>
-        (function () {
-          var palette = ['pink', 'amber', 'mint', 'lavender', 'coral', 'cream'];
-          var pool = palette.slice();
-          for (var i = pool.length - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1));
-            var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
-          }
-          var cards = document.querySelectorAll('.featured-grid .featured-card');
-          cards.forEach(function (card, idx) {
-            palette.forEach(function (c) { card.classList.remove('block--' + c); });
-            card.classList.add('block--' + pool[idx % pool.length]);
-          });
-        })();
-      </script>
-
-      <div id="github-activity-section" class="home-github" style="display: none;">
-        <GithubStats />
-      </div>
-    </div>
-  </section>
+  <HomeHero />
+  <HomeFeaturedProjects />
 
   <section id="latest-blogs" class="section section--split section--frame">
     <div class="container">
@@ -207,165 +67,11 @@ function parseMarkdown(text: string): string {
     </div>
   </section>
 
-  <section id="about" class="section section--split section--frame">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">so far</p>
-          <h2 class="section-head__title">timeline</h2>
-          <div class="accent-bar"></div>
-          <p class="dossier-count">{String(timeline.length).padStart(2, '0')} case files</p>
-          <p class="dossier-hint">click a file to open</p>
-        </div>
-      </div>
+  <HomeTimeline timeline={timeline} />
 
-      <ol class="dossier-deck" id="dossier-deck" aria-label="Timeline of my story">
-        {
-          timeline.map((item: { year: string; text: string; branch?: string; tag?: string; link?: { label: string; url: string } }, i: number) => {
-            const color = DOSSIER_COLORS[i % DOSSIER_COLORS.length];
-            const fileNum = String(timeline.length - i).padStart(2, '0');
-            const stamp = item.branch ? item.branch.replace(/^feat\//, '') : item.tag;
-            const tabOffset = TAB_OFFSETS[i % TAB_OFFSETS.length];
-            const isOpen = i === 0;
-            return (
-              <li
-                class:list={[
-                  'dossier-file',
-                  `block--${color}`,
-                  { 'is-active': isOpen, 'dossier-file--flush-left': tabOffset === '0%' },
-                ]}
-                style={`--stack-i: ${i}; --tab-offset: ${tabOffset};`}
-              >
-                <button
-                  type="button"
-                  class="dossier-file__tab"
-                  aria-expanded={isOpen ? 'true' : 'false'}
-                  aria-controls={`dossier-panel-${i}`}
-                >
-                  <span class="dossier-file__num">#{fileNum}</span>
-                  <span class="dossier-file__date">{item.year}</span>
-                  {stamp && <span class="dossier-file__stamp">{stamp}</span>}
-                </button>
-                <div class="dossier-file__body">
-                  <div class="dossier-file__drawer" id={`dossier-panel-${i}`}>
-                    <div class="dossier-file__inner">
-                      <div class="dossier-file__content">
-                        <div class="dossier-file__head">
-                          <span>CASE #{fileNum} &nbsp; {item.year}</span>
-                          {stamp && <span class="dossier-file__stamp">{stamp}</span>}
-                        </div>
-                        <p class="dossier-file__text" set:html={parseMarkdown(item.text)} />
-                        {item.link && (
-                          <div class="dossier-file__footer">
-                            <a
-                              href={item.link.url}
-                              class="dossier-file__link-tag"
-                              target={item.link.url.startsWith('http') ? '_blank' : undefined}
-                              rel={item.link.url.startsWith('http') ? 'noopener' : undefined}
-                            >
-                              <span class="dossier-file__link-prefix">project</span>
-                              <span>{item.link.label} →</span>
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </li>
-            );
-          })
-        }
-      </ol>
-
-      <script is:inline>
-        (function () {
-          var palette = ['cream', 'amber', 'pink', 'mint', 'lavender', 'coral'];
-          var files = document.querySelectorAll('.dossier-deck .dossier-file');
-          var pool = [];
-          var prev = '';
-          files.forEach(function (file) {
-            if (!pool.length) {
-              pool = palette.slice();
-              for (var i = pool.length - 1; i > 0; i--) {
-                var j = Math.floor(Math.random() * (i + 1));
-                var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
-              }
-              if (prev && pool[pool.length - 1] === prev && pool.length > 1) {
-                var k = pool[0]; pool[0] = pool[pool.length - 1]; pool[pool.length - 1] = k;
-              }
-            }
-            var color = pool.pop();
-            prev = color;
-            palette.forEach(function (c) { file.classList.remove('block--' + c); });
-            file.classList.add('block--' + color);
-          });
-        })();
-      </script>
-    </div>
-  </section>
-
-  <section id="games" class="section section--frame">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">also</p>
-          <h2 class="section-head__title">games</h2>
-          <div class="accent-bar"></div>
-        </div>
-        <span class="section-head__hint">click a cover for notes</span>
-      </div>
-
-      <div id="interests" class="games-intro">
-        {InterestsContent && <InterestsContent />}
-      </div>
-
-      <ul class="shelf-grid" aria-label="Favourite games">
-        {games.map((game, i) => (
-          <li class="shelf-card">
-            <button
-              type="button"
-              class="shelf-card__btn"
-              data-shelf-index={i}
-              aria-label={`Read note about ${game.title}`}
-            >
-              <div class="shelf-card__frame">
-                <img
-                  src={game.cover}
-                  alt={`${game.title} cover`}
-                  class="shelf-card__img"
-                  width="600"
-                  height="900"
-                  loading="eager"
-                />
-              </div>
-              <div class="shelf-card__meta">
-                <span class="shelf-card__title">{game.title}</span>
-                <span class="shelf-card__short">{game.short}</span>
-              </div>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <div id="shelf-modal" class="shelf-modal" hidden role="dialog" aria-modal="true" aria-labelledby="shelf-modal-title">
-    <div class="shelf-modal__backdrop" data-shelf-close></div>
-    <div class="shelf-modal__dialog" tabindex="-1">
-      <button type="button" class="shelf-modal__close" data-shelf-close aria-label="Close">×</button>
-      <div class="shelf-modal__media">
-        <img id="shelf-modal-img" class="shelf-modal__img" src="" alt="" />
-      </div>
-      <div class="shelf-modal__body">
-        <h3 id="shelf-modal-title" class="shelf-modal__title"></h3>
-        <p id="shelf-modal-note" class="shelf-modal__note"></p>
-        <p class="shelf-modal__scroll-hint">scroll to next</p>
-        <p class="shelf-modal__swipe-hint">swipe left or right</p>
-      </div>
-    </div>
-  </div>
-  <script id="shelf-data" type="application/json" is:inline set:html={JSON.stringify(games)} />
+  <HomeGamesShelf>
+    {InterestsContent && <InterestsContent />}
+  </HomeGamesShelf>
 
   <section id="say-hi" class="section section--split section--frame-end">
     <div class="container">
@@ -423,242 +129,16 @@ function parseMarkdown(text: string): string {
 />
 
 <script>
-  import { attachModalNavigation } from '../scripts/utils/modal-nav';
+  import { initHomeHero } from '../scripts/home/hero';
+  import { initDossierDeck } from '../scripts/home/dossier-deck';
+  import { initGamesModal } from '../scripts/home/games-modal';
+  import { shuffleBlockColors } from '../scripts/utils/palette';
 
-  // Typewriter for hero title (looping)
-  const heroTitle = document.getElementById('hero-title') as HTMLElement | null;
-  if (heroTitle) {
-    const prefix = "Hi there,\nI'm ";
-    const names = ["Khoa.", "zoskisk.", "ZSK."];
-    let nameIdx = 0;
-    let charIdx = 0;
-    let deleting = false;
-
-    function typeLoop() {
-      const name = names[nameIdx];
-      if (!deleting) {
-        charIdx++;
-        heroTitle!.textContent = prefix + name.slice(0, charIdx);
-        if (charIdx === name.length) {
-          deleting = true;
-          setTimeout(typeLoop, 1800);
-        } else {
-          setTimeout(typeLoop, 110);
-        }
-      } else {
-        charIdx--;
-        heroTitle!.textContent = prefix + name.slice(0, charIdx);
-        if (charIdx === 0) {
-          deleting = false;
-          nameIdx = (nameIdx + 1) % names.length;
-          setTimeout(typeLoop, 400);
-        } else {
-          setTimeout(typeLoop, 60);
-        }
-      }
-    }
-
-    heroTitle.textContent = prefix;
-    setTimeout(typeLoop, 600);
-  }
-
-  // End text typing
-  const FULL_TEXT = "endl... that's all for now.";
-  const endText = document.getElementById("end-text");
-  let hasTyped = false;
-
-  function typeEndText() {
-    if (hasTyped || !endText) return;
-    hasTyped = true;
-    let index = 0;
-    endText.textContent = "";
-    endText.classList.add("typing");
-    function type() {
-      if (!endText) return;
-      if (index < FULL_TEXT.length) {
-        endText.textContent = FULL_TEXT.substring(0, index + 1);
-        index++;
-        setTimeout(type, 50);
-      } else {
-        endText.classList.remove("typing");
-      }
-    }
-    type();
-  }
-
-  if (endText && "IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !hasTyped) { typeEndText(); observer.disconnect(); }
-        });
-      },
-      { rootMargin: "-100px 0px" },
-    );
-    observer.observe(endText);
-  }
-
-  // Games shelf detail modal
-  interface ShelfGame {
-    title: string;
-    short: string;
-    cover: string;
-    note: string;
-  }
-
-  const shelfDataEl = document.getElementById('shelf-data');
-  const shelfModal = document.getElementById('shelf-modal') as HTMLElement | null;
-  if (shelfDataEl && shelfModal) {
-    const items = JSON.parse(shelfDataEl.textContent || '[]') as ShelfGame[];
-    const dialogEl = shelfModal.querySelector('.shelf-modal__dialog') as HTMLElement | null;
-    const imgEl = document.getElementById('shelf-modal-img') as HTMLImageElement | null;
-    const titleEl = document.getElementById('shelf-modal-title');
-    const noteEl = document.getElementById('shelf-modal-note');
-    const closeBtn = shelfModal.querySelector('.shelf-modal__close') as HTMLButtonElement | null;
-
-    let currentIdx = 0;
-    let lastTrigger: HTMLElement | null = null;
-
-    function renderModal(idx: number) {
-      if (!items.length) return;
-      currentIdx = (idx + items.length) % items.length;
-      const item = items[currentIdx];
-      if (imgEl) {
-        imgEl.src = item.cover;
-        imgEl.alt = `${item.title} cover`;
-      }
-      if (titleEl) titleEl.textContent = item.title;
-      if (noteEl) noteEl.textContent = item.note;
-    }
-
-    function openModal(idx: number, trigger: HTMLElement | null) {
-      lastTrigger = trigger;
-      renderModal(idx);
-      shelfModal!.hidden = false;
-      shelfModal!.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
-      if (window.matchMedia('(max-width: 640px)').matches) {
-        closeBtn?.focus();
-      } else {
-        dialogEl?.focus();
-      }
-    }
-
-    function closeModal() {
-      if (shelfModal!.hidden) return;
-      shelfModal!.classList.remove('is-open');
-      shelfModal!.hidden = true;
-      document.body.style.overflow = '';
-      lastTrigger?.focus();
-    }
-
-    document.querySelectorAll<HTMLElement>('[data-shelf-index]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.getAttribute('data-shelf-index') ?? '0');
-        openModal(idx, btn);
-      });
-    });
-
-    shelfModal.querySelectorAll('[data-shelf-close]').forEach((el) => {
-      el.addEventListener('click', closeModal);
-    });
-
-    attachModalNavigation({
-      wheelTarget: shelfModal,
-      swipeTarget: dialogEl ?? shelfModal,
-      isActive: () => !shelfModal.hidden,
-      onPrev: () => renderModal(currentIdx - 1),
-      onNext: () => renderModal(currentIdx + 1),
-      onClose: closeModal,
-    });
-  }
-
-  // Alan Wake-style interactive dossier deck
-  const dossierDeck = document.getElementById('dossier-deck');
-  if (dossierDeck) {
-    const files = Array.from(dossierDeck.querySelectorAll<HTMLElement>('.dossier-file'));
-    const tabs = files.map((f) => f.querySelector<HTMLButtonElement>('.dossier-file__tab'));
-
-    const selectFile = (idx: number, focusTab = false) => {
-      files.forEach((file, i) => {
-        const active = i === idx;
-        file.classList.toggle('is-active', active);
-        tabs[i]?.setAttribute('aria-expanded', active ? 'true' : 'false');
-      });
-      if (focusTab) tabs[idx]?.focus();
-    };
-
-    files.forEach((file, i) => {
-      const tab = tabs[i];
-      const body = file.querySelector<HTMLElement>('.dossier-file__body');
-
-      tab?.addEventListener('click', () => selectFile(i));
-      tab?.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-          e.preventDefault();
-          selectFile((i + 1) % files.length, true);
-        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          selectFile((i - 1 + files.length) % files.length, true);
-        }
-      });
-
-      body?.addEventListener('click', (e) => {
-        if (file.classList.contains('is-active')) return;
-        if ((e.target as HTMLElement).closest('a')) return;
-        selectFile(i);
-      });
-    });
-  }
-
-  // Draggable hero stickers
-  let topZ = 5;
-  document.querySelectorAll<HTMLElement>('[data-draggable]').forEach((el) => {
-    let offsetX = 0;
-    let offsetY = 0;
-    let startX = 0;
-    let startY = 0;
-    let moved = false;
-    let activePointer: number | null = null;
-
-    el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      activePointer = e.pointerId;
-      startX = e.clientX - offsetX;
-      startY = e.clientY - offsetY;
-      moved = false;
-      el.style.zIndex = String(++topZ);
-      el.classList.add('is-dragging');
-      el.setPointerCapture(e.pointerId);
-    });
-
-    el.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== activePointer) return;
-      const nextX = e.clientX - startX;
-      const nextY = e.clientY - startY;
-      if (Math.hypot(nextX - offsetX, nextY - offsetY) > 5) moved = true;
-      offsetX = nextX;
-      offsetY = nextY;
-      el.style.setProperty('--drag-x', `${offsetX}px`);
-      el.style.setProperty('--drag-y', `${offsetY}px`);
-    });
-
-    const endDrag = (e: PointerEvent) => {
-      if (e.pointerId !== activePointer) return;
-      activePointer = null;
-      el.classList.remove('is-dragging');
-      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
-    };
-
-    el.addEventListener('pointerup', endDrag);
-    el.addEventListener('pointercancel', endDrag);
-    el.addEventListener('click', (e) => {
-      if (moved) {
-        e.preventDefault();
-        moved = false;
-      }
-    });
-  });
+  shuffleBlockColors('.featured-grid .featured-card');
+  shuffleBlockColors('.dossier-deck .dossier-file');
+  initHomeHero();
+  initDossierDeck();
+  initGamesModal();
 </script>
 
 <style>

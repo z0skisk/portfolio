@@ -1,0 +1,64 @@
+---
+import GithubStats from '../GithubStats.astro';
+import { projects } from '../../content/projects';
+
+const featuredProjects = projects.slice(0, 3);
+---
+
+<section id="featured-projects" class="section section--frame">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">stuff i made</p>
+        <h2 class="section-head__title">projects</h2>
+        <div class="accent-bar"></div>
+      </div>
+      <a href="/projects" class="section-head__link">all {projects.length} projects →</a>
+    </div>
+
+    <div class="featured-grid">
+      {featuredProjects.map((project, i) => (
+        <article class:list={['featured-card', `block--${i === 0 ? 'pink' : i === 1 ? 'amber' : 'mint'}`, { 'featured-card--lead': i === 0 }]}>
+          <div class="featured-card__top">
+            <span class="featured-card__period">{project.period}</span>
+            <h3 class="featured-card__title">{project.title}</h3>
+          </div>
+          <p class="featured-card__desc">{i === 0 ? project.description : (project.summary ?? project.description)}</p>
+          <div class="featured-card__footer">
+            <ul class="featured-card__tech" aria-label={`${project.title} tech stack`}>
+              {project.tech.slice(0, i === 0 ? 5 : 4).map((tech) => (
+                <li class="featured-card__tag">{tech.name}</li>
+              ))}
+            </ul>
+            {(project.links.live || project.links.source) && (
+              <div class="featured-card__links">
+                {project.links.live && (
+                  <a href={project.links.live} target="_blank" rel="noopener" class="featured-card__link featured-card__link--primary">
+                    Live Demo ↗
+                  </a>
+                )}
+                {project.links.source && (
+                  <a
+                    href={project.links.source}
+                    target="_blank"
+                    rel="noopener"
+                    class:list={[
+                      'featured-card__link',
+                      project.links.live ? 'featured-card__link--secondary' : 'featured-card__link--primary',
+                    ]}
+                  >
+                    Source ↗
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div id="github-activity-section" class="home-github" style="display: none;">
+      <GithubStats />
+    </div>
+  </div>
+</section>

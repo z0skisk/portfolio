@@ -1,4 +1,5 @@
-import { GH_USER, fetchRecentPushes } from './utils/github';
+import { GH_USER, fetchRecentPushes, readCachedPushes, writeCachedPushes } from './utils/github';
+import { formatTimeAgo } from './utils/time';
 
 interface TerminalData {
   blogs: { slug: string; title: string; url: string }[];
@@ -7,7 +8,6 @@ interface TerminalData {
 
 type Dir = string;
 
-const GH_CACHE_KEY = 'gh_stats_cache_v1';
 const HISTORY_CACHE_KEY = 'terminal_history_v1';
 const MAX_HISTORY = 100;
 const SKILLS = 'JS/TS  Node.js  C#/.NET  Docker  Git  Astro';
@@ -41,13 +41,6 @@ const ALL_COMMANDS = ['zoskisk', 'whoami', 'ls', 'cd', 'cat', 'activity', 'histo
 
 function getPrompt(dir: Dir): string {
   return dir === '/' ? '~$' : `~/${dir} $`;
-}
-
-function timeAgo(date: Date): string {
-  const s = Math.floor((Date.now() - date.getTime()) / 1000);
-  const t: [number, string][] = [[31536000,'y'],[2592000,'mo'],[86400,'d'],[3600,'h'],[60,'m']];
-  for (const [n, l] of t) { const v = Math.floor(s / n); if (v >= 1) return `${v}${l} ago`; }
-  return 'just now';
 }
 
 export function initTerminal(): void {
@@ -336,25 +329,32 @@ export function initTerminal(): void {
         }
         break;
       case 'activity': {
-        const cacheStr = localStorage.getItem(GH_CACHE_KEY);
-        if (cacheStr) {
-          try {
-            const ev = JSON.parse(cacheStr).data?.pushEvent;
-            if (ev) { appendLine(`last push: ${ev.repoName} / ${timeAgo(new Date(ev.time))}`); appendLine(`  ${ev.message}`, 'terminal-line--muted'); appendLink('  → open repo', ev.repoUrl); }
-            else { appendLine('no push events in cache', 'terminal-line--muted'); appendLink(`→ github.com/${GH_USER}`, `https://github.com/${GH_USER}`); }
-          } catch { appendLink(`→ github.com/${GH_USER}`, `https://github.com/${GH_USER}`); }
+        const cached = readCachedPushes(false);
+        const latestCached = cached?.[0];
+        if (latestCached) {
+          appendLine(`last push: ${latestCached.repoName} / ${formatTimeAgo(new Date(latestCached.time))}`);
+          appendLine(`  ${latestCached.message}`, 'terminal-line--muted');
+          appendLink('  → open repo', latestCached.repoUrl);
         } else {
           appendLine('fetching last commit...', 'terminal-line--muted');
-          fetchRecentPushes(1)
-            .then(([push]) => {
-              if (push) {
-                appendLine(`last push: ${push.repoName} / ${timeAgo(new Date(push.time))}`);
+          fetchRecentPushes(3)
+            .then((pushes) => {
+              if (pushes.length) {
+                writeCachedPushes(pushes);
+                const push = pushes[0];
+                appendLine(`last push: ${push.repoName} / ${formatTimeAgo(new Date(push.time))}`);
                 appendLine(`  ${push.message}`, 'terminal-line--muted');
                 appendLink('  → open repo', push.repoUrl);
-              } else appendLine('no recent push events found', 'terminal-line--muted');
+              } else {
+                appendLine('no recent push events found', 'terminal-line--muted');
+              }
               scrollToBottom();
             })
-            .catch(() => { appendLine('rate limited or offline', 'terminal-line--error'); appendLink(`→ github.com/${GH_USER}`, `https://github.com/${GH_USER}`); scrollToBottom(); });
+            .catch(() => {
+              appendLine('rate limited or offline', 'terminal-line--error');
+              appendLink(`→ github.com/${GH_USER}`, `https://github.com/${GH_USER}`);
+              scrollToBottom();
+            });
         }
         break;
       }
@@ -364,7 +364,7 @@ export function initTerminal(): void {
           .then(pushes => {
             if (!pushes.length) appendLine('no recent push events', 'terminal-line--muted');
             else pushes.forEach(push => {
-              appendLine(`${push.repoName} / ${timeAgo(new Date(push.time))}`);
+              appendLine(`${push.repoName} / ${formatTimeAgo(new Date(push.time))}`);
               appendLine(`  ${push.message}`, 'terminal-line--muted');
             });
             scrollToBottom();
