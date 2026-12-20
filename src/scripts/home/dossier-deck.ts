@@ -1,38 +1,44 @@
 export function initDossierDeck(): void {
-  const dossierDeck = document.getElementById('dossier-deck');
-  if (!dossierDeck) return;
+  const aboutSection = document.getElementById('about');
+  if (!aboutSection) return;
 
-  const files = Array.from(dossierDeck.querySelectorAll<HTMLElement>('.dossier-file'));
+  const files = Array.from(aboutSection.querySelectorAll<HTMLElement>('.dossier-file'));
+  if (!files.length) return;
   const tabs = files.map((f) => f.querySelector<HTMLButtonElement>('.dossier-file__tab'));
 
-  const selectFile = (idx: number, focusTab = false) => {
+  let activeIdx = files.findIndex((f) => f.classList.contains('is-active'));
+
+  const setActive = (nextIdx: number, focusTab = false) => {
+    activeIdx = nextIdx;
     files.forEach((file, i) => {
-      const active = i === idx;
+      const active = i === activeIdx;
       file.classList.toggle('is-active', active);
       tabs[i]?.setAttribute('aria-expanded', active ? 'true' : 'false');
     });
-    if (focusTab) tabs[idx]?.focus();
+    if (focusTab && activeIdx >= 0) tabs[activeIdx]?.focus();
   };
 
   files.forEach((file, i) => {
     const tab = tabs[i];
     const body = file.querySelector<HTMLElement>('.dossier-file__body');
 
-    tab?.addEventListener('click', () => selectFile(i));
+    tab?.addEventListener('click', () => {
+      setActive(activeIdx === i ? -1 : i);
+    });
     tab?.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
         e.preventDefault();
-        selectFile((i + 1) % files.length, true);
+        setActive((i + 1) % files.length, true);
       } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
         e.preventDefault();
-        selectFile((i - 1 + files.length) % files.length, true);
+        setActive((i - 1 + files.length) % files.length, true);
       }
     });
 
     body?.addEventListener('click', (e) => {
       if (file.classList.contains('is-active')) return;
       if ((e.target as HTMLElement).closest('a')) return;
-      selectFile(i);
+      setActive(i);
     });
   });
 }

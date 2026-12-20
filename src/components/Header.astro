@@ -95,7 +95,8 @@ const navLinks = [
   function updateThemeLabel(): void {
     const isDark = document.documentElement.dataset.theme === 'dark';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isDark ? '#21112b' : '#f4efe6');
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim();
+    if (meta) meta.setAttribute('content', bg || (isDark ? '#071c1b' : '#f3ebdd'));
     if (!themeBtn) return;
     themeBtn.textContent = isDark ? 'lights on' : 'lights off';
   }
@@ -127,7 +128,7 @@ const navLinks = [
   updateThemeLabel();
   new MutationObserver(updateThemeLabel).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-theme'],
+    attributeFilter: ['data-theme', 'data-palette'],
   });
   themeBtn?.addEventListener('click', toggleTheme);
 </script>

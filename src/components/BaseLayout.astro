@@ -17,6 +17,8 @@ interface Props {
   imageHeight?: number;
   currentPage?: string;
   themeColor?: string;
+  /** Switch global palette: 'kiln' | 'orchid' | 'volt' (default: 'kiln') */
+  palette?: 'kiln' | 'orchid' | 'volt';
   /** Page language for html[lang] and og:locale (default: 'en') */
   pageLang?: 'en' | 'vi';
   /** Open Graph type (default: 'website', use 'article' for blog posts) */
@@ -34,7 +36,8 @@ const {
   imageWidth = 1200,
   imageHeight = 630,
   currentPage = '',
-  themeColor = '#21112b',
+  themeColor = '#071c1b',
+  palette = 'kiln',
   pageLang = 'en',
   ogType = 'website',
   alternateLinks = []
@@ -48,7 +51,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!DOCTYPE html>
-<html lang={htmlLang}>
+<html lang={htmlLang} data-palette={palette}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -107,15 +110,23 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/JetBrainsMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
   
-  <!-- Theme initialization (prevent flash) -->
+  <!-- Theme & palette initialization (prevent flash) -->
   <script is:inline>
     (function() {
       const theme = localStorage.getItem('theme') || 
         (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const palette = localStorage.getItem('palette') || document.documentElement.dataset.palette || 'kiln';
+      const metaMap = {
+        kiln: ['#071c1b', '#f3ebdd'],
+        orchid: ['#08080a', '#ece6dc'],
+        volt: ['#091333', '#f0e5db'],
+      };
       document.documentElement.dataset.theme = theme;
+      document.documentElement.dataset.palette = palette;
       document.documentElement.style.colorScheme = theme;
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#21112b' : '#f4efe6');
+      const pair = metaMap[palette] || metaMap.kiln;
+      if (meta) meta.setAttribute('content', theme === 'dark' ? pair[0] : pair[1]);
     })();
   </script>
 

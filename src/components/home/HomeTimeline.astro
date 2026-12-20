@@ -15,11 +15,64 @@ interface Props {
 
 const { timeline } = Astro.props;
 const DOSSIER_COLORS = ['cream', 'amber', 'pink', 'mint', 'lavender', 'coral'];
-const TAB_OFFSETS = ['0%', '20%', '40%', '10%', '30%', '48%', '16%'];
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+function parseDateMeta(label: string): { year: string; monthIdx: number } {
+  const yearMatch = label.match(/\b(20\d{2}|19\d{2})\b/);
+  const year = yearMatch ? yearMatch[1] : label;
+  const lower = label.toLowerCase();
+  const monthIdx = MONTHS.findIndex((m) => lower.includes(m));
+  return { year, monthIdx };
+}
 
 function parseMarkdown(text: string): string {
   return marked.parseInline(text) as string;
 }
+
+interface DossierEntry {
+  item: TimelineItem;
+  fileNum: string;
+  stamp?: string;
+  color: string;
+  tabOffset: number;
+  panelId: string;
+}
+
+interface YearGroup {
+  year: string;
+  items: DossierEntry[];
+}
+
+const yearGroups: YearGroup[] = [];
+const groupMap = new Map<string, YearGroup>();
+
+timeline.forEach((item, i) => {
+  const { year, monthIdx } = parseDateMeta(item.year);
+  let group = groupMap.get(year);
+  if (!group) {
+    group = { year, items: [] };
+    groupMap.set(year, group);
+    yearGroups.push(group);
+  }
+  const baseOffset = monthIdx >= 0 ? Math.round((monthIdx / 11) * 74) : 0;
+  const prev = group.items[group.items.length - 1];
+  const prevMonth = prev ? parseDateMeta(prev.item.year).monthIdx : -1;
+  const tabOffset =
+    monthIdx >= 0 && monthIdx === prevMonth
+      ? baseOffset >= 50
+        ? baseOffset - 14
+        : baseOffset + 14
+      : baseOffset;
+
+  group.items.push({
+    item,
+    fileNum: String(timeline.length - i).padStart(2, '0'),
+    stamp: item.branch ? item.branch.replace(/^feat\//, '') : item.tag,
+    color: DOSSIER_COLORS[i % DOSSIER_COLORS.length],
+    tabOffset,
+    panelId: `dossier-panel-${i}`,
+  });
+});
 ---
 
 <section id="about" class="section section--split section--frame">
@@ -30,65 +83,69 @@ function parseMarkdown(text: string): string {
         <h2 class="section-head__title">timeline</h2>
         <div class="accent-bar"></div>
         <p class="dossier-count">{String(timeline.length).padStart(2, '0')} case files</p>
-        <p class="dossier-hint">click a file to open</p>
+        <p class="dossier-hint">click a tab to open / close</p>
       </div>
     </div>
 
-    <ol class="dossier-deck" id="dossier-deck" aria-label="Timeline of my story">
-      {timeline.map((item, i) => {
-        const color = DOSSIER_COLORS[i % DOSSIER_COLORS.length];
-        const fileNum = String(timeline.length - i).padStart(2, '0');
-        const stamp = item.branch ? item.branch.replace(/^feat\//, '') : item.tag;
-        const tabOffset = TAB_OFFSETS[i % TAB_OFFSETS.length];
-        const isOpen = i === 0;
-        return (
-          <li
-            class:list={[
-              'dossier-file',
-              `block--${color}`,
-              { 'is-active': isOpen, 'dossier-file--flush-left': tabOffset === '0%' },
-            ]}
-            style={`--stack-i: ${i}; --tab-offset: ${tabOffset};`}
-          >
-            <button
-              type="button"
-              class="dossier-file__tab"
-              aria-expanded={isOpen ? 'true' : 'false'}
-              aria-controls={`dossier-panel-${i}`}
-            >
-              <span class="dossier-file__num">#{fileNum}</span>
-              <span class="dossier-file__date">{item.year}</span>
-              {stamp && <span class="dossier-file__stamp">{stamp}</span>}
-            </button>
-            <div class="dossier-file__body">
-              <div class="dossier-file__drawer" id={`dossier-panel-${i}`}>
-                <div class="dossier-file__inner">
-                  <div class="dossier-file__content">
-                    <div class="dossier-file__head">
-                      <span>CASE #{fileNum} &nbsp; {item.year}</span>
-                      {stamp && <span class="dossier-file__stamp">{stamp}</span>}
-                    </div>
-                    <p class="dossier-file__text" set:html={parseMarkdown(item.text)} />
-                    {item.link && (
-                      <div class="dossier-file__footer">
-                        <a
-                          href={item.link.url}
-                          class="dossier-file__link-tag"
-                          target={item.link.url.startsWith('http') ? '_blank' : undefined}
-                          rel={item.link.url.startsWith('http') ? 'noopener' : undefined}
-                        >
-                          <span class="dossier-file__link-prefix">project</span>
-                          <span>{item.link.label} →</span>
-                        </a>
+    <div class="dossier-years" aria-label="Timeline of my story">
+      {yearGroups.map((group) => (
+        <div class="dossier-year">
+          <div class="dossier-year__head">
+            <h3 class="dossier-year__title">{group.year}</h3>
+            <span class="dossier-year__meta">
+              {group.items.length} {group.items.length === 1 ? 'file' : 'files'}
+            </span>
+          </div>
+
+          <ol class="dossier-deck" aria-label={`Timeline ${group.year}`}>
+            {group.items.map((entry, stackIdx) => (
+              <li
+                class:list={[
+                  'dossier-file',
+                  `block--${entry.color}`,
+                  { 'dossier-file--flush-left': entry.tabOffset === 0 },
+                ]}
+                style={`--stack-i: ${stackIdx}; --tab-offset: ${entry.tabOffset}%;`}
+              >
+                <button
+                  type="button"
+                  class="dossier-file__tab"
+                  aria-expanded="false"
+                  aria-controls={entry.panelId}
+                >
+                  <span class="dossier-file__date">{entry.item.year}</span>
+                </button>
+                <div class="dossier-file__body">
+                  <div class="dossier-file__drawer" id={entry.panelId}>
+                    <div class="dossier-file__inner">
+                      <div class="dossier-file__content">
+                        <div class="dossier-file__head">
+                          <span>CASE #{entry.fileNum} &nbsp; {entry.item.year}</span>
+                          {entry.stamp && <span class="dossier-file__stamp">{entry.stamp}</span>}
+                        </div>
+                        <p class="dossier-file__text" set:html={parseMarkdown(entry.item.text)} />
+                        {entry.item.link && (
+                          <div class="dossier-file__footer">
+                            <a
+                              href={entry.item.link.url}
+                              class="dossier-file__link-tag"
+                              target={entry.item.link.url.startsWith('http') ? '_blank' : undefined}
+                              rel={entry.item.link.url.startsWith('http') ? 'noopener' : undefined}
+                            >
+                              <span class="dossier-file__link-prefix">project</span>
+                              <span>{entry.item.link.label} →</span>
+                            </a>
+                          </div>
+                        )}
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
   </div>
 </section>

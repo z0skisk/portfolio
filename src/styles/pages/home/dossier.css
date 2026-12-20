@@ -24,6 +24,44 @@
   opacity: 0.85;
 }
 
+.dossier-years {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.dossier-year {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dossier-year__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.1rem;
+}
+
+.dossier-year__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.dossier-year__meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
 .dossier-deck {
   list-style: none;
   padding: 0;
@@ -80,10 +118,6 @@
   outline-offset: 2px;
 }
 
-.dossier-file__num {
-  opacity: 0.65;
-}
-
 .dossier-file__date {
   text-transform: uppercase;
 }
@@ -93,9 +127,10 @@
   font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border: 1px solid color-mix(in srgb, var(--card-fg) 45%, transparent);
+  border: 1px solid var(--card-fg);
   border-radius: 3px;
-  background: color-mix(in srgb, #fffaf4 45%, var(--card-bg));
+  background: var(--card-accent);
+  color: var(--card-on-accent);
 }
 
 .dossier-file__body {
@@ -185,7 +220,9 @@
 .dossier-file__link-tag:hover {
   transform: translate(-1px, -1px);
   box-shadow: 3px 3px 0 var(--card-fg);
-  color: var(--card-fg);
+  background: var(--card-accent);
+  color: var(--card-on-accent);
+  border-color: var(--card-fg);
   text-decoration: none;
 }
 
@@ -222,6 +259,7 @@
   color: var(--card-fg);
   font-weight: 700;
   text-decoration: underline;
+  text-decoration-color: var(--card-accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
@@ -245,8 +283,8 @@
   }
 
   .dossier-file__tab {
-    margin-left: calc(var(--tab-offset, 0%) * 0.38);
-    max-width: calc(100% - var(--tab-offset, 0%) * 0.38);
+    margin-left: calc(var(--tab-offset, 0%) * 0.68);
+    max-width: calc(100% - var(--tab-offset, 0%) * 0.68);
     font-size: 0.72rem;
     padding: 0.32rem 0.7rem 0.28rem;
   }

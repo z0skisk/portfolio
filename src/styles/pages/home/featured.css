@@ -99,7 +99,7 @@
 .featured-card__tag:nth-child(odd)  { transform: rotate(-1.2deg); }
 .featured-card__tag:nth-child(even) { transform: rotate(1deg); }
 .featured-card__tag:nth-child(3n)   { transform: rotate(-0.5deg); }
-.featured-card__tag:hover           { transform: rotate(0deg) translateY(-1px); }
+.featured-card__tag:hover           { transform: rotate(0deg) translateY(-1px); background: var(--card-accent); color: var(--card-on-accent); }
 
 .featured-card__links {
   display: flex;
@@ -120,17 +120,19 @@
 }
 
 .featured-card__link--primary {
-  background: var(--card-fg);
-  color: var(--card-bg);
+  background: var(--card-accent);
+  color: var(--card-on-accent);
   border: 1.5px solid var(--card-fg);
   border-radius: 5px;
+  box-shadow: 3px 3px 0 var(--card-fg);
   padding: 0.38rem 0.85rem;
 }
 
 .featured-card__link--primary:hover {
-  color: var(--card-bg);
-  transform: translateY(-2px);
-  opacity: 0.92;
+  color: var(--card-on-accent);
+  transform: translate(-1px, -2px);
+  box-shadow: 4px 4px 0 var(--card-fg);
+  opacity: 0.96;
   text-decoration: none;
 }
 
@@ -138,7 +140,7 @@
   background: transparent;
   color: var(--card-fg);
   border: none;
-  border-bottom: 2px solid currentColor;
+  border-bottom: 2.5px solid var(--card-accent);
   padding: 0.15rem 0;
 }
 

@@ -75,7 +75,7 @@
 .hero__role:nth-child(1) { transform: rotate(-2deg); }
 .hero__role:nth-child(2) { transform: rotate(1.5deg); }
 .hero__role:nth-child(3) { transform: rotate(-1deg); }
-.hero__role:hover        { transform: rotate(0deg) translateY(-2px); }
+.hero__role:hover        { transform: rotate(0deg) translateY(-2px); background: var(--card-accent); color: var(--card-on-accent); }
 
 .hero__lead {
   max-width: 54ch;
@@ -175,12 +175,18 @@
   }
 
   .hero__pin-label {
+    align-self: flex-start;
+    padding: 0.12rem 0.42rem;
+    background: var(--card-accent);
+    color: var(--card-on-accent);
+    border: 1px solid var(--card-fg);
+    border-radius: 3px;
     font-family: var(--font-mono);
     font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    opacity: 0.8;
+    opacity: 1;
   }
 
   .hero__pin-title {
