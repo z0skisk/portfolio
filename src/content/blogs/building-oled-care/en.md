@@ -3,6 +3,7 @@ title: "Why I Built OLED care: Pushing the Web to True Black (#000000)"
 description: "I bought an OLED monitor, got annoyed by grey dark modes and static UI elements, and stripped Dark Reader's engine down into a lightweight true-black extension."
 date: 2026-12-20
 tags: ["project", "oled", "extension"]
+project: "oled-care"
 ---
 
 I had wanted an OLED monitor for a long time. When I finally bought one as an upgrade and a gift to myself, the first night of browsing immediately surfaced two small annoyances that most IPS or VA screens hide.

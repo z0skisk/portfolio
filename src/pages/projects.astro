@@ -2,12 +2,10 @@
 import BaseLayout from '../components/BaseLayout.astro';
 import ProjectGallery from '../components/ProjectGallery.astro';
 import '../styles/pages/projects.css';
-import { projects } from '../content/projects';
+import { projects, getProjectSlug } from '../content/projects';
 import { BLOCK_COLORS } from '../scripts/utils/palette';
 
 const [leadProject, ...restProjects] = projects;
-const slugify = (text: string) =>
-  text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
 
 <BaseLayout 
@@ -30,10 +28,10 @@ const slugify = (text: string) =>
           const versions = (leadProject.versions ?? []).filter(v => v.images.length > 0);
           const hasGallery = versions.length > 0;
           const hasHighlights = Boolean(leadProject.highlights?.length);
-          const hasLinks = Boolean(leadProject.links.live || leadProject.links.source);
+          const hasLinks = Boolean(leadProject.links.live || leadProject.links.source || leadProject.links.post);
           return (
             <article
-              id={slugify(leadProject.title)}
+              id={getProjectSlug(leadProject.title)}
               class:list={[
                 'project-card',
                 'project-card--lead',
@@ -88,6 +86,19 @@ const slugify = (text: string) =>
                         Source ↗
                       </a>
                     )}
+                    {leadProject.links.post && (
+                      <a
+                        href={leadProject.links.post}
+                        class:list={[
+                          'project-card__cta',
+                          leadProject.links.live || leadProject.links.source
+                            ? 'project-card__cta--secondary'
+                            : 'project-card__cta--primary',
+                        ]}
+                      >
+                        Read post →
+                      </a>
+                    )}
                   </div>
                 )}
               </div>
@@ -100,11 +111,11 @@ const slugify = (text: string) =>
         <div class="project-masonry">
           {restProjects.map((project, i) => {
             const versions = (project.versions ?? []).filter(v => v.images.length > 0);
-            const hasLinks = Boolean(project.links.live || project.links.source);
+            const hasLinks = Boolean(project.links.live || project.links.source || project.links.post);
             const colorClass = `block--${BLOCK_COLORS[(i + 1) % BLOCK_COLORS.length]}`;
 
             return (
-              <article id={slugify(project.title)} class:list={['project-card', colorClass]} data-index={i + 1}>
+              <article id={getProjectSlug(project.title)} class:list={['project-card', colorClass]} data-index={i + 1}>
                 <header class="project-card__header">
                   <h2>{project.title}</h2>
                   <span class="project-card__period">{project.period}</span>
@@ -150,6 +161,19 @@ const slugify = (text: string) =>
                         ]}
                       >
                         Source ↗
+                      </a>
+                    )}
+                    {project.links.post && (
+                      <a
+                        href={project.links.post}
+                        class:list={[
+                          'project-card__cta',
+                          project.links.live || project.links.source
+                            ? 'project-card__cta--secondary'
+                            : 'project-card__cta--primary',
+                        ]}
+                      >
+                        Read post →
                       </a>
                     )}
                   </div>

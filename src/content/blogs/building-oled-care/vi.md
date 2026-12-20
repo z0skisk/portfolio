@@ -3,6 +3,7 @@ title: "Vì sao mình tự làm OLED care để ép web về đen tuyền (#0000
 description: "Mới mua màn hình OLED, thấy dark mode của hầu hết web vẫn là xám và lo burn-in nên mình tách engine của Dark Reader ra làm một extension nhẹ chuyên cho #000000."
 date: 2026-12-20
 tags: ["project", "oled", "extension"]
+project: "oled-care"
 ---
 
 Mình thích màn hình OLED từ lâu rồi. Tới lúc tự thưởng cho bản thân một chiếc, ngay đêm đầu lướt web đã thấy hai chuyện khá khó chịu mà trước giờ màn IPS hay VA giấu đi mất.

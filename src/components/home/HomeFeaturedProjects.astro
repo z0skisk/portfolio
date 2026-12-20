@@ -30,7 +30,7 @@ const featuredProjects = projects.slice(0, 3);
                 <li class="featured-card__tag">{tech.name}</li>
               ))}
             </ul>
-            {(project.links.live || project.links.source) && (
+            {(project.links.live || project.links.source || project.links.post) && (
               <div class="featured-card__links">
                 {project.links.live && (
                   <a href={project.links.live} target="_blank" rel="noopener" class="featured-card__link featured-card__link--primary">
@@ -48,6 +48,19 @@ const featuredProjects = projects.slice(0, 3);
                     ]}
                   >
                     Source ↗
+                  </a>
+                )}
+                {project.links.post && (
+                  <a
+                    href={project.links.post}
+                    class:list={[
+                      'featured-card__link',
+                      project.links.live || project.links.source
+                        ? 'featured-card__link--secondary'
+                        : 'featured-card__link--primary',
+                    ]}
+                  >
+                    Read post →
                   </a>
                 )}
               </div>

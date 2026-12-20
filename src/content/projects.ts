@@ -16,8 +16,13 @@ export interface Project {
   links: {
     live?: string;
     source?: string;
+    post?: string;
   };
   versions: ProjectGalleryVersion[];
+}
+
+export function getProjectSlug(title: string): string {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
 export const projects: Project[] = [
@@ -38,7 +43,8 @@ export const projects: Project[] = [
       { name: 'esbuild', url: 'https://esbuild.github.io/' }
     ],
     links: {
-      source: 'https://github.com/z0skisk/oled-care'
+      source: 'https://github.com/z0skisk/oled-care',
+      post: '/blogs/en/building-oled-care'
     },
     versions: [
       {

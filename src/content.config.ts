@@ -14,6 +14,7 @@ const blogsCollection = defineCollection({
     date: z.date(),
     tags: z.array(z.string()).default([]),
     image: z.string().optional(),
+    project: z.string().optional(),
   }),
 });
 

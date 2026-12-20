@@ -4,6 +4,7 @@
  * Displays a single blog post with proper formatting
  */
 import BaseLayout from './BaseLayout.astro';
+import { projects, getProjectSlug } from '../content/projects';
 import '../styles/components/blog-post.css';
 
 interface Props {
@@ -15,10 +16,15 @@ interface Props {
   langs?: ('en' | 'vi')[];
   tags?: string[];
   image?: string;
+  project?: string;
   readingTime?: number;
 }
 
-const { title, description, date, lang, slug, langs = ['en', 'vi'], tags = [], image, readingTime } = Astro.props;
+const { title, description, date, lang, slug, langs = ['en', 'vi'], tags = [], image, project, readingTime } = Astro.props;
+
+const linkedProject = project ? projects.find((p) => getProjectSlug(p.title) === project) : undefined;
+const projectUrl = project ? `/projects#${project}` : undefined;
+const projectLabel = linkedProject?.title ?? project;
 
 const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US', {
   year: 'numeric',
@@ -83,6 +89,13 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
             </div>
           )}
         </div>
+        {projectUrl && projectLabel && (
+          <div class="blog-post__project">
+            <a href={projectUrl} class="btn btn--frame btn--sm">
+              {lang === 'vi' ? `dự án: ${projectLabel} →` : `project: ${projectLabel} →`}
+            </a>
+          </div>
+        )}
       </header>
       
       <div class="blog-post__content">
@@ -91,7 +104,14 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
 
       <footer class="blog-post__footer">
         <a href="/blogs" class="btn">← back to blogs</a>
-        <a href="#top" class="btn">↑ top</a>
+        <div class="blog-post__footer-actions">
+          {projectUrl && projectLabel && (
+            <a href={projectUrl} class="btn btn--primary">
+              {lang === 'vi' ? `xem ${projectLabel} →` : `view ${projectLabel} →`}
+            </a>
+          )}
+          <a href="#top" class="btn">↑ top</a>
+        </div>
       </footer>
     </div>
   </article>

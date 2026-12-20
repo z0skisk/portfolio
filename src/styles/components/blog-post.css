@@ -137,14 +137,26 @@ a.blog-post__lang-btn:hover {
   color: var(--text-muted);
 }
 
+.blog-post__project {
+  margin-top: var(--space-md);
+}
+
 .blog-post__footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-md);
   margin-top: var(--space-2xl);
   padding-top: var(--space-lg);
   border-top: 1.5px dashed var(--border);
+}
+
+.blog-post__footer-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
 }
 
 /* ============================================
