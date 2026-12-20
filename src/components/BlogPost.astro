@@ -24,6 +24,11 @@ interface Props {
 const { title, description, date, lang, slug, langs = ['en', 'vi'], tags = [], image, project, readingTime } = Astro.props;
 const ui = getUi(lang);
 
+const altLang: 'en' | 'vi' = lang === 'vi' ? 'en' : 'vi';
+const altLangHref = langs.includes(altLang)
+  ? `/blogs/${altLang}/${slug}`
+  : localizePath('/blogs', altLang);
+
 const linkedProject = project ? projects.find((p) => getProjectSlug(p.title) === project) : undefined;
 const projectUrl = project ? localizePath(`/projects#${project}`, lang) : undefined;
 const projectLabel = linkedProject?.title ?? project;
@@ -41,6 +46,7 @@ const formattedDate = new Intl.DateTimeFormat(ui.locale, {
   keywords={tags.join(', ')}
   currentPage="blogs"
   pageLang={lang}
+  altLangHref={altLangHref}
   ogType="article"
   image={image}
   imageAlt={title}
@@ -59,22 +65,6 @@ const formattedDate = new Intl.DateTimeFormat(ui.locale, {
     <div class="blog-post__container">
       <nav class="blog-post__topbar" aria-label="Article navigation">
         <a href={localizePath('/blogs', lang)} class="blog-post__back">{ui.blogPost.allPosts}</a>
-        <div class="blog-post__lang-switch" aria-label="Language switcher">
-          {lang === 'en' ? (
-            <span class="blog-post__lang-btn is-active" aria-current="true">EN</span>
-          ) : langs.includes('en') ? (
-            <a href={`/blogs/en/${slug}`} class="blog-post__lang-btn">EN</a>
-          ) : (
-            <span class="blog-post__lang-btn is-disabled">EN</span>
-          )}
-          {lang === 'vi' ? (
-            <span class="blog-post__lang-btn is-active" aria-current="true">VI</span>
-          ) : langs.includes('vi') ? (
-            <a href={`/blogs/vi/${slug}`} class="blog-post__lang-btn">VI</a>
-          ) : (
-            <span class="blog-post__lang-btn is-disabled">VI</span>
-          )}
-        </div>
       </nav>
 
       <header class="blog-post__header">

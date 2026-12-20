@@ -17,7 +17,7 @@
 }
 
 /* ============================================
-   Topbar (Back + EN/VI switch)
+   Topbar (Back link)
    ============================================ */
 .blog-post__topbar {
   display: flex;
@@ -48,42 +48,6 @@
   border-color: var(--accent);
   transform: translateX(-2px);
   text-decoration: none;
-}
-
-.blog-post__lang-switch {
-  display: inline-flex;
-  border: 1.5px solid var(--border);
-  border-radius: var(--border-radius);
-  overflow: hidden;
-  background: var(--bg-secondary);
-}
-
-.blog-post__lang-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.28rem 0.7rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-a.blog-post__lang-btn:hover {
-  color: var(--accent);
-  background: var(--bg-tertiary);
-  text-decoration: none;
-}
-
-.blog-post__lang-btn.is-active {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.blog-post__lang-btn.is-disabled {
-  color: var(--text-muted);
-  cursor: not-allowed;
 }
 
 /* ============================================

@@ -1,5 +1,9 @@
 /* Editorial Top Navigation Bar */
 
+.header__notch-cap {
+  display: none;
+}
+
 .header {
   position: sticky;
   top: 0;
@@ -190,10 +194,27 @@
 
 /* Tablet & Mobile: single-row top bar + floating bottom dock */
 @media (max-width: 960px) {
+  .header__notch-cap {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--bg-primary);
+    z-index: 101;
+    pointer-events: none;
+  }
+
   .header {
     background: var(--bg-primary);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    transition: top 0.26s ease;
+  }
+
+  .header.is-hidden {
+    top: calc(-1 * (64px + env(safe-area-inset-top, 0px)));
   }
 
   .header__container {
@@ -296,5 +317,11 @@
   .header__term-btn {
     font-size: 0.72rem;
     padding: 0 0.44rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header {
+    transition: none;
   }
 }

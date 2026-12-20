@@ -26,6 +26,8 @@ interface Props {
   ogType?: string;
   /** Alternate language URLs for localized pages */
   alternateLinks?: Array<{ hreflang: string; href: string }>;
+  /** Override header language switcher destination (e.g. single-language blog post fallback) */
+  altLangHref?: string;
 }
 
 const {
@@ -41,7 +43,8 @@ const {
   palette = 'kiln',
   pageLang = 'en',
   ogType = 'website',
-  alternateLinks = []
+  alternateLinks = [],
+  altLangHref
 } = Astro.props;
 
 const htmlLang: Lang = pageLang;
@@ -163,7 +166,7 @@ const resolvedAlternates =
   )}
 </head>
 <body>
-  <Header currentPage={currentPage} lang={htmlLang} />
+  <Header currentPage={currentPage} lang={htmlLang} altLangHref={altLangHref} />
   
   <main id="top">
     <slot />

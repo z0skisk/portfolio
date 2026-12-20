@@ -9,12 +9,13 @@ import { getAlternatePath, getUi, localizePath, type Lang } from '../i18n/ui';
 interface Props {
   currentPage?: string;
   lang?: Lang;
+  altLangHref?: string;
 }
 
-const { currentPage = '', lang = 'en' } = Astro.props;
+const { currentPage = '', lang = 'en', altLangHref } = Astro.props;
 const ui = getUi(lang);
 const altLang: Lang = lang === 'vi' ? 'en' : 'vi';
-const altHref = getAlternatePath(Astro.url.pathname, altLang);
+const altHref = altLangHref ?? getAlternatePath(Astro.url.pathname, altLang);
 
 const navLinks = [
   { href: localizePath('/', lang), label: ui.nav.home, key: 'home' },
@@ -24,6 +25,7 @@ const navLinks = [
 ];
 ---
 
+<div class="header__notch-cap" aria-hidden="true"></div>
 <header class="header" data-page={currentPage}>
   <div class="header__container">
     <a href={localizePath('/', lang)} class="header__brand">ZOSKISK</a>
@@ -149,4 +151,74 @@ const navLinks = [
     attributeFilter: ['data-theme', 'data-palette'],
   });
   themeBtn?.addEventListener('click', toggleTheme);
+
+  // Mobile auto-hide top header (hide on scroll down, reveal after ~3-4 upward flicks or near top)
+  const headerEl = document.querySelector<HTMLElement>('.header');
+  if (headerEl) {
+    const mobileMq = window.matchMedia('(max-width: 960px)');
+    const TOP_REVEAL_Y = 40;
+    const HIDE_AFTER_Y = 80;
+    const HIDE_DOWN_DELTA = 40;
+    const SHOW_UP_DELTA = 260;
+
+    let lastY = Math.max(0, window.scrollY);
+    let downAccum = 0;
+    let upAccum = 0;
+    let hidden = false;
+
+    const setHidden = (next: boolean) => {
+      if (hidden === next) return;
+      hidden = next;
+      headerEl.classList.toggle('is-hidden', next);
+    };
+
+    const resetHeaderState = () => {
+      setHidden(false);
+      downAccum = 0;
+      upAccum = 0;
+      lastY = Math.max(0, window.scrollY);
+    };
+
+    window.addEventListener('scroll', () => {
+      if (!mobileMq.matches) {
+        if (hidden) setHidden(false);
+        downAccum = 0;
+        upAccum = 0;
+        lastY = Math.max(0, window.scrollY);
+        return;
+      }
+
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (window.scrollY > maxY) return;
+
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
+      lastY = y;
+
+      if (y <= TOP_REVEAL_Y) {
+        setHidden(false);
+        downAccum = 0;
+        upAccum = 0;
+        return;
+      }
+
+      if (delta > 0) {
+        upAccum = 0;
+        downAccum += delta;
+        if (!hidden && y > HIDE_AFTER_Y && downAccum >= HIDE_DOWN_DELTA) {
+          setHidden(true);
+          downAccum = 0;
+        }
+      } else if (delta < 0) {
+        downAccum = 0;
+        upAccum += -delta;
+        if (hidden && upAccum >= SHOW_UP_DELTA) {
+          setHidden(false);
+          upAccum = 0;
+        }
+      }
+    }, { passive: true });
+
+    mobileMq.addEventListener('change', resetHeaderState);
+  }
 </script>
