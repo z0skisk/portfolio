@@ -154,23 +154,28 @@ a.blog-post__lang-btn:hover {
   font-size: clamp(1rem, 1.08vw, 1.125rem);
 }
 
-.blog-post__content :global(p) {
+.blog-post__content p {
   margin-bottom: var(--space-md);
   line-height: 1.7;
 }
 
+.blog-post__content li {
+  margin-bottom: 0.4rem;
+  line-height: 1.68;
+}
+
 /* Headings - Shared styles */
-.blog-post__content :global(h3),
-.blog-post__content :global(h4),
-.blog-post__content :global(h5),
-.blog-post__content :global(h6) {
+.blog-post__content h3,
+.blog-post__content h4,
+.blog-post__content h5,
+.blog-post__content h6 {
   font-family: var(--font-sans);
   font-weight: 700;
   color: var(--text-primary);
 }
 
 /* Heading sizes and spacing */
-.blog-post__content :global(h2) {
+.blog-post__content h2 {
   font-family: var(--font-display);
   font-weight: 900;
   letter-spacing: -0.02em;
@@ -181,57 +186,53 @@ a.blog-post__lang-btn:hover {
   line-height: 1.1;
 }
 
-.blog-post__content :global(h2:first-child) {
+.blog-post__content h2:first-child {
   margin-top: 0;
 }
 
-.blog-post__content :global(h3) {
+.blog-post__content h3 {
   margin-top: var(--space-xl);
   margin-bottom: var(--space-sm);
   font-size: var(--font-size-lg);
   line-height: 1.4;
 }
 
-.blog-post__content :global(h4) {
+.blog-post__content h4 {
   margin-top: var(--space-lg);
   margin-bottom: var(--space-sm);
   font-size: var(--font-size-base);
   line-height: 1.5;
 }
 
-.blog-post__content :global(h5),
-.blog-post__content :global(h6) {
+.blog-post__content h5,
+.blog-post__content h6 {
   margin-top: var(--space-md);
   margin-bottom: var(--space-xs);
   font-size: var(--font-size-sm);
   line-height: 1.5;
 }
 
-/* Bold text - styled as heading-like elements */
-.blog-post__content :global(p strong),
-.blog-post__content :global(strong) {
-  display: block;
+/* Inline bold vs standalone label bold (e.g. **Output:**) */
+.blog-post__content strong {
   color: var(--text-primary);
   font-weight: 700;
-  font-size: var(--font-size-base);
+}
+
+.blog-post__content p > strong:only-child {
+  display: block;
   margin-top: var(--space-md);
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--space-xs);
   line-height: 1.5;
-  letter-spacing: 0.01em;
 }
 
-.blog-post__content :global(p:has(strong:first-child)) {
-  margin-bottom: var(--space-sm);
-}
-
-.blog-post__content :global(p:has(strong:first-child) + p) {
-  margin-top: 0;
+.blog-post__content p:has(> strong:only-child) {
+  margin-bottom: var(--space-xs);
 }
 
 /* ============================================
    Images
    ============================================ */
-.blog-post__content :global(img) {
+.blog-post__content img {
   display: block;
   max-width: 100%;
   height: auto;
@@ -241,7 +242,7 @@ a.blog-post__lang-btn:hover {
   cursor: pointer;
 }
 
-.blog-post__content :global(img:not([src])) {
+.blog-post__content img:not([src]) {
   display: none;
 }
 
@@ -249,25 +250,27 @@ a.blog-post__lang-btn:hover {
    Code
    ============================================ */
 /* Inline Code */
-.blog-post__content :global(code:not(pre code)) {
+.blog-post__content code:not(pre code) {
   font-family: var(--font-mono) !important;
-  font-size: 1em;
+  font-size: 0.9em;
   padding: 0.15em 0.4em;
   background: var(--code-bg);
   border-radius: 4px;
+  overflow-wrap: anywhere;
 }
 
 /* Code Blocks */
-.blog-post__content :global(pre),
-.blog-post__content :global(pre *),
-.blog-post__content :global(pre code),
-.blog-post__content :global(pre code *),
-.blog-post__content :global(pre span),
-.blog-post__content :global(pre span *) {
+.blog-post__content pre,
+.blog-post__content pre *,
+.blog-post__content pre code,
+.blog-post__content pre code *,
+.blog-post__content pre span,
+.blog-post__content pre span * {
   font-family: var(--font-mono) !important;
 }
 
-.blog-post__content :global(pre) {
+.blog-post__content pre {
+  max-width: 100%;
   margin: var(--space-lg) 0;
   padding: var(--space-md);
   border-radius: var(--border-radius);
@@ -277,7 +280,7 @@ a.blog-post__lang-btn:hover {
   line-height: 1.6;
 }
 
-.blog-post__content :global(pre code) {
+.blog-post__content pre code {
   color: var(--text-primary);
   background: none;
   padding: 0;
@@ -288,48 +291,48 @@ a.blog-post__lang-btn:hover {
    Code Blocks - Theme Styles
    ============================================ */
 /* Light Mode */
-[data-theme="light"] .blog-post__content :global(pre) {
+[data-theme="light"] .blog-post__content pre {
   background: var(--code-bg) !important;
   font-family: var(--font-mono) !important;
 }
 
-[data-theme="light"] .blog-post__content :global(pre code) {
+[data-theme="light"] .blog-post__content pre code {
   color: #24292e !important;
   font-family: var(--font-mono) !important;
 }
 
-[data-theme="light"] .blog-post__content :global(pre.astro-code),
-[data-theme="light"] .blog-post__content :global(pre.astro-code span),
-[data-theme="light"] .blog-post__content :global(pre.astro-code code) {
+[data-theme="light"] .blog-post__content pre.astro-code,
+[data-theme="light"] .blog-post__content pre.astro-code span,
+[data-theme="light"] .blog-post__content pre.astro-code code {
   color: #24292e !important;
   font-family: var(--font-mono) !important;
 }
 
-[data-theme="light"] .blog-post__content :global(pre.astro-code[data-language="plaintext"]) {
+[data-theme="light"] .blog-post__content pre.astro-code[data-language="plaintext"] {
   background: var(--code-output-bg) !important;
   font-family: var(--font-mono) !important;
 }
 
 /* Dark Mode */
-[data-theme="dark"] .blog-post__content :global(pre.astro-code) {
+[data-theme="dark"] .blog-post__content pre.astro-code {
   background-color: var(--code-bg) !important;
   border-color: var(--border);
   font-family: var(--font-mono) !important;
 }
 
-[data-theme="dark"] .blog-post__content :global(.astro-code),
-[data-theme="dark"] .blog-post__content :global(.astro-code span) {
+[data-theme="dark"] .blog-post__content .astro-code,
+[data-theme="dark"] .blog-post__content .astro-code span {
   color: var(--shiki-dark) !important;
   font-family: var(--font-mono) !important;
 }
 
-[data-theme="dark"] .blog-post__content :global(pre.astro-code code),
-[data-theme="dark"] .blog-post__content :global(pre.astro-code span) {
+[data-theme="dark"] .blog-post__content pre.astro-code code,
+[data-theme="dark"] .blog-post__content pre.astro-code span {
   background-color: transparent !important;
   font-family: var(--font-mono) !important;
 }
 
-[data-theme="dark"] .blog-post__content :global(pre.astro-code[data-language="plaintext"]) {
+[data-theme="dark"] .blog-post__content pre.astro-code[data-language="plaintext"] {
   background-color: var(--code-output-bg) !important;
   font-family: var(--font-mono) !important;
 }
