@@ -1,6 +1,7 @@
 ---
 import { marked } from 'marked';
 import { getUi, localizePath, type Lang } from '../../i18n/ui';
+import { BLOCK_COLORS } from '../../scripts/utils/palette';
 
 export interface TimelineItem {
   year: string;
@@ -18,7 +19,6 @@ interface Props {
 
 const { timeline, lang = 'en' } = Astro.props;
 const ui = getUi(lang);
-const DOSSIER_COLORS = ['cream', 'amber', 'pink', 'mint', 'lavender', 'coral'];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 function parseDateMeta(label: string): { year: string; monthIdx: number } {
@@ -72,7 +72,7 @@ timeline.forEach((item, i) => {
     item,
     fileNum: String(timeline.length - i).padStart(2, '0'),
     stamp: item.branch ? item.branch.replace(/^feat\//, '') : item.tag,
-    color: DOSSIER_COLORS[i % DOSSIER_COLORS.length],
+    color: BLOCK_COLORS[i % BLOCK_COLORS.length],
     tabOffset,
     panelId: `dossier-panel-${i}`,
   });

@@ -1,4 +1,4 @@
-export const BLOCK_COLORS = ['pink', 'amber', 'mint', 'lavender', 'coral', 'cream'] as const;
+export const BLOCK_COLORS = ['pink', 'amber', 'mint', 'lavender', 'coral', 'cream', 'clay', 'peach', 'lilac', 'slate'] as const;
 
 export type BlockColor = (typeof BLOCK_COLORS)[number];
 

@@ -142,6 +142,26 @@
   --on-block-cream: #09090b;
   --accent-block-cream: #b81e90;
   --on-accent-block-cream: #ffffff;
+  /* Kraft Dossier: Warm Manila Clay + Deep Walnut + Rust Stamp */
+  --block-clay: #d9c5a7;
+  --on-block-clay: #1f160c;
+  --accent-block-clay: #b83214;
+  --on-accent-block-clay: #ffffff;
+  /* Apricot Print: Warm Peach + Espresso Ink + Deep Emerald */
+  --block-peach: #f7c59f;
+  --on-block-peach: #2d1206;
+  --accent-block-peach: #0b5d4e;
+  --on-accent-block-peach: #ffffff;
+  /* Soft Periwinkle: Pastel Lilac + Deep Indigo + Vermilion */
+  --block-lilac: #d4c2fc;
+  --on-block-lilac: #1e0d3d;
+  --accent-block-lilac: #c42b1c;
+  --on-accent-block-lilac: #ffffff;
+  /* Editorial Slate: Dusty Slate Blue + Abyssal Navy + Rust Stamp */
+  --block-slate: #b8ccd8;
+  --on-block-slate: #10202b;
+  --accent-block-slate: #b83214;
+  --on-accent-block-slate: #ffffff;
   
   /* Spacing */
   --space-xs: 0.25rem;
@@ -544,6 +564,10 @@ section {
 .block--lavender { --card-bg: var(--block-lavender); --card-fg: var(--on-block-lavender); --card-accent: var(--accent-block-lavender); --card-on-accent: var(--on-accent-block-lavender); background: var(--card-bg); color: var(--card-fg); }
 .block--coral    { --card-bg: var(--block-coral);    --card-fg: var(--on-block-coral);    --card-accent: var(--accent-block-coral);    --card-on-accent: var(--on-accent-block-coral);    background: var(--card-bg); color: var(--card-fg); }
 .block--cream    { --card-bg: var(--block-cream);    --card-fg: var(--on-block-cream);    --card-accent: var(--accent-block-cream);    --card-on-accent: var(--on-accent-block-cream);    background: var(--card-bg); color: var(--card-fg); }
+.block--clay     { --card-bg: var(--block-clay);     --card-fg: var(--on-block-clay);     --card-accent: var(--accent-block-clay);     --card-on-accent: var(--on-accent-block-clay);     background: var(--card-bg); color: var(--card-fg); }
+.block--peach    { --card-bg: var(--block-peach);    --card-fg: var(--on-block-peach);    --card-accent: var(--accent-block-peach);    --card-on-accent: var(--on-accent-block-peach);    background: var(--card-bg); color: var(--card-fg); }
+.block--lilac    { --card-bg: var(--block-lilac);    --card-fg: var(--on-block-lilac);    --card-accent: var(--accent-block-lilac);    --card-on-accent: var(--on-accent-block-lilac);    background: var(--card-bg); color: var(--card-fg); }
+.block--slate    { --card-bg: var(--block-slate);    --card-fg: var(--on-block-slate);    --card-accent: var(--accent-block-slate);    --card-on-accent: var(--on-accent-block-slate);    background: var(--card-bg); color: var(--card-fg); }
 
 /* Buttons */
 button,
