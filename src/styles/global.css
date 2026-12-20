@@ -702,7 +702,8 @@ button,
 .lightbox__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(3, 14, 13, 0.84);
+  backdrop-filter: blur(6px);
 }
 
 .lightbox__content {
@@ -738,6 +739,8 @@ button,
   max-height: calc(90vh - 100px);
   object-fit: contain;
   border-radius: var(--border-radius);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
 }
 
 .lightbox__viewport--scroll .lightbox__image {
@@ -755,11 +758,20 @@ button,
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
-  padding: var(--space-xs) var(--space-sm);
-  background: rgba(0, 0, 0, 0.5);
+  max-width: calc(100vw - 32px);
+  padding: 0.32rem 0.78rem;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border);
   border-radius: var(--border-radius);
-  color: white;
-  font-size: var(--font-size-sm);
+  box-shadow: 3px 3px 0 var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   z-index: 2;
 }
 
@@ -778,7 +790,7 @@ button,
   font-family: var(--font-sans);
   font-size: 0.78rem;
   font-style: italic;
-  color: rgba(255, 255, 255, 0.68);
+  color: rgba(243, 235, 221, 0.78);
   user-select: none;
 }
 
@@ -789,32 +801,38 @@ button,
 .lightbox__bottom-bar__pill {
   display: none;
   align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-md);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(20px);
-  transition: background var(--transition-fast), border-color var(--transition-fast);
+  padding: 0;
+  background: var(--bg-primary);
+  border: 1.5px solid var(--text-primary);
+  border-radius: var(--border-radius);
+  box-shadow: 2px 2px 0 var(--accent);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
   cursor: pointer;
 }
 
 .lightbox__bottom-bar__pill:hover {
-  border-color: var(--accent);
+  background: var(--accent);
+  border-color: var(--text-primary);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--text-primary);
 }
 
 .lightbox__back {
-  color: white;
+  color: var(--text-primary);
   background: transparent;
   border-color: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.9rem;
   cursor: pointer;
 }
 
+.lightbox__bottom-bar__pill:hover .lightbox__back,
 .lightbox__back:hover {
   background: transparent;
   border-color: transparent;
-  color: var(--accent);
+  color: var(--on-accent);
 }
 
 @media (max-width: 640px) {

@@ -145,6 +145,9 @@ export function createLightbox(images: string[], initialIndex: number = 0, capti
   );
 
   backdrop.addEventListener('click', close);
+  content.addEventListener('click', (e) => {
+    if (e.target === content || e.target === viewport) close();
+  });
   backBtn.addEventListener('click', close);
 }
 
@@ -152,18 +155,21 @@ export function createLightbox(images: string[], initialIndex: number = 0, capti
  * Initializes lightbox for all images in a container
  */
 export function initLightboxForImages(container: HTMLElement | Document = document): void {
-  const images = container.querySelectorAll<HTMLImageElement>('.blog-post__content img');
+  const validImgs = Array.from(container.querySelectorAll<HTMLImageElement>('.blog-post__content img')).filter(
+    (img) => Boolean(img.getAttribute('src'))
+  );
+  if (!validImgs.length) return;
 
-  images.forEach(img => {
+  const sources = validImgs.map((img) => img.getAttribute('src')!);
+  const captions = validImgs.map((img) => img.getAttribute('alt') || '');
+
+  validImgs.forEach((img, index) => {
     if (img.dataset.lightboxInit) return;
     img.dataset.lightboxInit = 'true';
 
     img.style.cursor = 'pointer';
     img.addEventListener('click', () => {
-      const src = img.getAttribute('src');
-      if (src) {
-        createLightbox([src], 0);
-      }
+      createLightbox(sources, index, captions);
     });
   });
 }
