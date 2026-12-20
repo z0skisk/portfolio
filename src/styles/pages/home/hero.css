@@ -27,7 +27,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  max-width: 780px;
+  max-width: 860px;
   margin: 0 auto;
 }
 
@@ -38,7 +38,7 @@
 .hero__title {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(3.15rem, 8.8vw, 8.25rem);
+  font-size: clamp(3.3rem, 9.2vw, 8.75rem);
   line-height: 0.98;
   letter-spacing: -0.03em;
   min-height: 2.02em;
@@ -107,110 +107,4 @@
   padding: 2px 6px;
   font-size: 0.85em;
   color: var(--accent);
-}
-
-/* Corner pinned editorial notes (wide desktop only) */
-.hero__pin {
-  display: none;
-}
-
-@media (min-width: 1200px) and (min-height: 700px) {
-  .hero__pin {
-    position: absolute;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.95rem 1.1rem;
-    border-radius: 12px 8px 14px 7px / 7px 14px 8px 12px;
-    border: 1.5px solid var(--card-fg);
-    box-shadow: 4px 4px 0 var(--card-fg);
-    text-decoration: none;
-    cursor: grab;
-    user-select: none;
-    touch-action: none;
-    will-change: transform;
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-  }
-
-  .hero__pin.is-dragging {
-    cursor: grabbing;
-    box-shadow: 8px 8px 0 var(--card-fg);
-    transition: none;
-  }
-
-  .hero__pin--note {
-    top: 5%;
-    left: 0;
-    width: 195px;
-    transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(-3.5deg);
-  }
-
-  .hero__pin--ship {
-    top: 14%;
-    right: 0;
-    width: 215px;
-    transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(2.8deg);
-  }
-
-  .hero__pin--ticket {
-    bottom: 10%;
-    left: 0;
-    width: 225px;
-    transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(1.8deg);
-  }
-
-  .hero__pin--start {
-    bottom: 6%;
-    right: 0;
-    width: 195px;
-    transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(-2.4deg);
-  }
-
-  .hero__pin:not(.is-dragging):hover {
-    transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(0deg) translateY(-3px);
-    box-shadow: 6px 6px 0 var(--card-fg);
-    text-decoration: none;
-    color: var(--card-fg);
-  }
-
-  .hero__pin-label {
-    align-self: flex-start;
-    padding: 0.12rem 0.42rem;
-    background: var(--card-accent);
-    color: var(--card-on-accent);
-    border: 1px solid var(--card-fg);
-    border-radius: 3px;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 1;
-  }
-
-  .hero__pin-title {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 1.15rem;
-    line-height: 1.15;
-    letter-spacing: -0.015em;
-  }
-
-  .hero__pin-sub {
-    font-family: var(--font-sans);
-    font-size: 0.8rem;
-    line-height: 1.35;
-    opacity: 0.88;
-  }
-}
-
-@media (min-width: 1200px) and (max-width: 1439px) {
-  .hero__center {
-    max-width: 580px;
-  }
-
-  .hero__title {
-    font-size: clamp(3rem, 6.2vw, 5.4rem);
-  }
 }

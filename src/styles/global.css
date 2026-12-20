@@ -881,9 +881,36 @@ button,
 .back-to-top:hover {
   background: var(--accent);
   color: var(--on-accent);
-  border-color: var(--accent);
+  border-color: var(--text-primary);
   transform: translate(-1px, -2px);
   box-shadow: 4px 4px 0 var(--text-primary);
+}
+
+.back-to-top__key {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 19px;
+  height: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1.5px solid var(--text-primary);
+  border-radius: 4px;
+  pointer-events: none;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.back-to-top:hover .back-to-top__key {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-color: var(--text-primary);
 }
 
 @media (max-width: 960px) {

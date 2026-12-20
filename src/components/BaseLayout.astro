@@ -165,18 +165,25 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     class="back-to-top"
     type="button"
     aria-label="Back to top"
-    title="Back to top"
+    aria-keyshortcuts="z"
+    title="Back to top (Z)"
   >
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 19V5" />
       <path d="m5 12 7-7 7 7" />
     </svg>
+    <kbd class="back-to-top__key" aria-hidden="true">Z</kbd>
   </button>
   <Terminal />
 
   <script>
     import { initCopyButtons } from '../scripts/copy-button';
     initCopyButtons();
+
+    const scrollToTop = () => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    };
 
     const backToTopButtons = [
       document.getElementById('back-to-top'),
@@ -192,12 +199,27 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       updateVisibility();
 
       backToTopButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-        });
+        btn.addEventListener('click', scrollToTop);
       });
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() !== 'z' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
+        return;
+      }
+      if (
+        document.querySelector('.terminal-popup.is-open, .lightbox') ||
+        document.querySelector('#shelf-modal:not([hidden])')
+      ) {
+        return;
+      }
+      if (window.scrollY > 0) {
+        e.preventDefault();
+        scrollToTop();
+      }
+    });
   </script>
 </body>
 </html>
