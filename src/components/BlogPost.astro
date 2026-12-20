@@ -5,6 +5,7 @@
  */
 import BaseLayout from './BaseLayout.astro';
 import { projects, getProjectSlug } from '../content/projects';
+import { getUi, localizePath } from '../i18n/ui';
 import '../styles/components/blog-post.css';
 
 interface Props {
@@ -21,12 +22,13 @@ interface Props {
 }
 
 const { title, description, date, lang, slug, langs = ['en', 'vi'], tags = [], image, project, readingTime } = Astro.props;
+const ui = getUi(lang);
 
 const linkedProject = project ? projects.find((p) => getProjectSlug(p.title) === project) : undefined;
-const projectUrl = project ? `/projects#${project}` : undefined;
+const projectUrl = project ? localizePath(`/projects#${project}`, lang) : undefined;
 const projectLabel = linkedProject?.title ?? project;
 
-const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US', {
+const formattedDate = new Intl.DateTimeFormat(ui.locale, {
   year: 'numeric',
   month: 'long',
   day: 'numeric'
@@ -56,7 +58,7 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
   <article class="blog-post">
     <div class="blog-post__container">
       <nav class="blog-post__topbar" aria-label="Article navigation">
-        <a href="/blogs" class="blog-post__back">← all posts</a>
+        <a href={localizePath('/blogs', lang)} class="blog-post__back">{ui.blogPost.allPosts}</a>
         <div class="blog-post__lang-switch" aria-label="Language switcher">
           {lang === 'en' ? (
             <span class="blog-post__lang-btn is-active" aria-current="true">EN</span>
@@ -80,7 +82,7 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
         <div class="accent-bar"></div>
         <div class="blog-post__meta">
           <time datetime={date.toISOString()}>{formattedDate}</time>
-          {readingTime && <span class="blog-post__reading-time">{readingTime} min read</span>}
+          {readingTime && <span class="blog-post__reading-time">{ui.blogPost.minRead(readingTime)}</span>}
           {tags.length > 0 && (
             <div class="blog-post__tags">
               {tags.map(tag => (
@@ -92,7 +94,7 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
         {projectUrl && projectLabel && (
           <div class="blog-post__project">
             <a href={projectUrl} class="btn btn--frame btn--sm">
-              {lang === 'vi' ? `dự án: ${projectLabel} →` : `project: ${projectLabel} →`}
+              {ui.blogPost.projectBadge(projectLabel)}
             </a>
           </div>
         )}
@@ -103,14 +105,14 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
       </div>
 
       <footer class="blog-post__footer">
-        <a href="/blogs" class="btn">← back to blogs</a>
+        <a href={localizePath('/blogs', lang)} class="btn">{ui.blogPost.backToBlogs}</a>
         <div class="blog-post__footer-actions">
           {projectUrl && projectLabel && (
             <a href={projectUrl} class="btn btn--primary">
-              {lang === 'vi' ? `xem ${projectLabel} →` : `view ${projectLabel} →`}
+              {ui.blogPost.viewProject(projectLabel)}
             </a>
           )}
-          <a href="#top" class="btn">↑ top</a>
+          <a href="#top" class="btn">{ui.blogPost.top}</a>
         </div>
       </footer>
     </div>

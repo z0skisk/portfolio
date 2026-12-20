@@ -1,19 +1,27 @@
 ---
 import GithubStats from '../GithubStats.astro';
-import { projects } from '../../content/projects';
+import { getLocalizedProjects } from '../../content/projects';
+import { getUi, localizePath, type Lang } from '../../i18n/ui';
 
-const featuredProjects = projects.slice(0, 3);
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const ui = getUi(lang);
+const allProjects = getLocalizedProjects(lang);
+const featuredProjects = allProjects.slice(0, 3);
 ---
 
 <section id="featured-projects" class="section section--frame">
   <div class="container">
     <div class="section-head">
       <div>
-        <p class="eyebrow">stuff i made</p>
-        <h2 class="section-head__title">projects</h2>
+        <p class="eyebrow">{ui.featured.eyebrow}</p>
+        <h2 class="section-head__title">{ui.featured.title}</h2>
         <div class="accent-bar"></div>
       </div>
-      <a href="/projects" class="section-head__link">all {projects.length} projects →</a>
+      <a href={localizePath('/projects', lang)} class="section-head__link">{ui.featured.allProjects(allProjects.length)}</a>
     </div>
 
     <div class="featured-grid">
@@ -34,7 +42,7 @@ const featuredProjects = projects.slice(0, 3);
               <div class="featured-card__links">
                 {project.links.live && (
                   <a href={project.links.live} target="_blank" rel="noopener" class="featured-card__link featured-card__link--primary">
-                    Live Demo ↗
+                    {ui.featured.liveDemo}
                   </a>
                 )}
                 {project.links.source && (
@@ -47,7 +55,7 @@ const featuredProjects = projects.slice(0, 3);
                       project.links.live ? 'featured-card__link--secondary' : 'featured-card__link--primary',
                     ]}
                   >
-                    Source ↗
+                    {ui.featured.source}
                   </a>
                 )}
                 {project.links.post && (
@@ -60,7 +68,7 @@ const featuredProjects = projects.slice(0, 3);
                         : 'featured-card__link--primary',
                     ]}
                   >
-                    Read post →
+                    {ui.featured.readPost}
                   </a>
                 )}
               </div>

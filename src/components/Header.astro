@@ -4,26 +4,31 @@
  * Framed editorial top navigation bar with brand badge, nav links, terminal trigger, clock, and theme toggle.
  */
 import '../styles/components/header.css';
+import { getAlternatePath, getUi, localizePath, type Lang } from '../i18n/ui';
 
 interface Props {
   currentPage?: string;
+  lang?: Lang;
 }
 
-const { currentPage = '' } = Astro.props;
+const { currentPage = '', lang = 'en' } = Astro.props;
+const ui = getUi(lang);
+const altLang: Lang = lang === 'vi' ? 'en' : 'vi';
+const altHref = getAlternatePath(Astro.url.pathname, altLang);
 
 const navLinks = [
-  { href: '/', label: 'home', key: 'home' },
-  { href: '/projects', label: 'projects', key: 'projects' },
-  { href: '/blogs', label: 'blogs', key: 'blogs' },
-  { href: '/contact', label: 'contact', key: 'contact' },
+  { href: localizePath('/', lang), label: ui.nav.home, key: 'home' },
+  { href: localizePath('/projects', lang), label: ui.nav.projects, key: 'projects' },
+  { href: localizePath('/blogs', lang), label: ui.nav.blogs, key: 'blogs' },
+  { href: localizePath('/contact', lang), label: ui.nav.contact, key: 'contact' },
 ];
 ---
 
 <header class="header" data-page={currentPage}>
   <div class="header__container">
-    <a href="/" class="header__brand">ZOSKISK</a>
+    <a href={localizePath('/', lang)} class="header__brand">ZOSKISK</a>
 
-    <nav class="header__nav" aria-label="Main navigation">
+    <nav class="header__nav" aria-label={ui.nav.mainNavAria}>
       {navLinks.map((link) => (
         <a
           href={link.href}
@@ -37,8 +42,8 @@ const navLinks = [
         id="dock-back-to-top"
         class="header__dock-top"
         type="button"
-        aria-label="Back to top"
-        title="Back to top"
+        aria-label={ui.nav.backToTop}
+        title={ui.nav.backToTop}
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 19V5" />
@@ -48,15 +53,23 @@ const navLinks = [
     </nav>
 
     <div class="header__actions">
-      <span class="header__clock" id="header-clock" title="Ho Chi Minh City, Vietnam">
-        <span class="header__clock-time">HCMC, VN / --:--</span>
+      <span class="header__clock" id="header-clock" title={ui.nav.clockCity}>
+        <span class="header__clock-time" data-city={ui.nav.clockCity}>{ui.nav.clockCity} --:--</span>
       </span>
+
+      <a
+        href={altHref}
+        class="header__lang-btn"
+        hreflang={altLang}
+        aria-label={ui.nav.langSwitchAria}
+        title={ui.nav.langSwitchAria}
+      >{altLang.toUpperCase()}</a>
 
       <button
         id="terminal-trigger"
         class="header__term-btn"
         type="button"
-        aria-label="Open terminal"
+        aria-label={ui.nav.openTerminalAria}
         aria-expanded="false"
         aria-controls="terminal-popup"
       >&gt;_</button>
@@ -65,8 +78,10 @@ const navLinks = [
         id="theme-toggle"
         class="header__theme-btn"
         type="button"
-        aria-label="Toggle color theme"
-      >lights on</button>
+        aria-label={ui.nav.toggleThemeAria}
+        data-lights-on={ui.nav.lightsOn}
+        data-lights-off={ui.nav.lightsOff}
+      >{ui.nav.lightsOn}</button>
     </div>
   </div>
 </header>
@@ -74,10 +89,11 @@ const navLinks = [
 <script>
   import { forceRepaint } from '../scripts/utils/dom';
 
-  // Live clock (HCMC, Vietnam)
-  const clockTime = document.querySelector('.header__clock-time');
+  // Live clock (Ho Chi Minh City)
+  const clockTime = document.querySelector<HTMLElement>('.header__clock-time');
   function updateClock() {
     if (!clockTime) return;
+    const city = clockTime.dataset.city || 'Ho Chi Minh City';
     const now = new Date();
     const time = now.toLocaleTimeString('en-GB', {
       timeZone: 'Asia/Ho_Chi_Minh',
@@ -85,7 +101,7 @@ const navLinks = [
       minute: '2-digit',
       hour12: false,
     });
-    clockTime.textContent = `HCMC, VN / ${time}`;
+    clockTime.textContent = `${city} ${time}`;
   }
   updateClock();
   setInterval(updateClock, 60000);
@@ -98,7 +114,9 @@ const navLinks = [
     const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim();
     if (meta) meta.setAttribute('content', bg || (isDark ? '#071c1b' : '#f3ebdd'));
     if (!themeBtn) return;
-    themeBtn.textContent = isDark ? 'lights on' : 'lights off';
+    themeBtn.textContent = isDark
+      ? (themeBtn.dataset.lightsOn || 'lights on')
+      : (themeBtn.dataset.lightsOff || 'lights off');
   }
 
   function toggleTheme(): void {

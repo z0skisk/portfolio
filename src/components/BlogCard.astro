@@ -49,7 +49,11 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US',
   )}
   <div class="blog-card__meta">
     <span class="blog-card__date">{formattedDate}</span>
-    {readingTime && <span class="blog-card__reading-time">{readingTime} min read</span>}
+    {readingTime && (
+      <span class="blog-card__reading-time">
+        {lang === 'vi' ? `${readingTime} phút đọc` : `${readingTime} min read`}
+      </span>
+    )}
   </div>
 </article>
 

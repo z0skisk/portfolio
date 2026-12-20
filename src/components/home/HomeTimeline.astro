@@ -1,9 +1,11 @@
 ---
 import { marked } from 'marked';
+import { getUi, localizePath, type Lang } from '../../i18n/ui';
 
 export interface TimelineItem {
   year: string;
   text: string;
+  textVi?: string;
   branch?: string;
   tag?: string;
   link?: { label: string; url: string };
@@ -11,9 +13,11 @@ export interface TimelineItem {
 
 interface Props {
   timeline: TimelineItem[];
+  lang?: Lang;
 }
 
-const { timeline } = Astro.props;
+const { timeline, lang = 'en' } = Astro.props;
+const ui = getUi(lang);
 const DOSSIER_COLORS = ['cream', 'amber', 'pink', 'mint', 'lavender', 'coral'];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -79,25 +83,25 @@ timeline.forEach((item, i) => {
   <div class="container">
     <div class="section-head">
       <div>
-        <p class="eyebrow">so far</p>
-        <h2 class="section-head__title">timeline</h2>
+        <p class="eyebrow">{ui.timeline.eyebrow}</p>
+        <h2 class="section-head__title">{ui.timeline.title}</h2>
         <div class="accent-bar"></div>
-        <p class="dossier-count">{String(timeline.length).padStart(2, '0')} case files</p>
-        <p class="dossier-hint">click a tab to open / close</p>
+        <p class="dossier-count">{ui.timeline.caseFiles(timeline.length)}</p>
+        <p class="dossier-hint">{ui.timeline.hint}</p>
       </div>
     </div>
 
-    <div class="dossier-years" aria-label="Timeline of my story">
+    <div class="dossier-years" aria-label={ui.timeline.ariaLabel}>
       {yearGroups.map((group) => (
         <div class="dossier-year">
           <div class="dossier-year__head">
             <h3 class="dossier-year__title">{group.year}</h3>
             <span class="dossier-year__meta">
-              {group.items.length} {group.items.length === 1 ? 'file' : 'files'}
+              {ui.timeline.fileCount(group.items.length)}
             </span>
           </div>
 
-          <ol class="dossier-deck" aria-label={`Timeline ${group.year}`}>
+          <ol class="dossier-deck" aria-label={`${ui.timeline.title} ${group.year}`}>
             {group.items.map((entry, stackIdx) => (
               <li
                 class:list={[
@@ -120,19 +124,19 @@ timeline.forEach((item, i) => {
                     <div class="dossier-file__inner">
                       <div class="dossier-file__content">
                         <div class="dossier-file__head">
-                          <span>CASE #{entry.fileNum} &nbsp; {entry.item.year}</span>
+                          <span>{ui.timeline.caseLabel} #{entry.fileNum} &nbsp; {entry.item.year}</span>
                           {entry.stamp && <span class="dossier-file__stamp">{entry.stamp}</span>}
                         </div>
-                        <p class="dossier-file__text" set:html={parseMarkdown(entry.item.text)} />
+                        <p class="dossier-file__text" set:html={parseMarkdown(lang === 'vi' && entry.item.textVi ? entry.item.textVi : entry.item.text)} />
                         {entry.item.link && (
                           <div class="dossier-file__footer">
                             <a
-                              href={entry.item.link.url}
+                              href={localizePath(entry.item.link.url, lang)}
                               class="dossier-file__link-tag"
                               target={entry.item.link.url.startsWith('http') ? '_blank' : undefined}
                               rel={entry.item.link.url.startsWith('http') ? 'noopener' : undefined}
                             >
-                              <span class="dossier-file__link-prefix">project</span>
+                              <span class="dossier-file__link-prefix">{ui.timeline.projectPrefix}</span>
                               <span>{entry.item.link.label} →</span>
                             </a>
                           </div>

@@ -30,6 +30,7 @@ const homeCollection = defineCollection({
     timeline: z.array(z.object({
       year: z.string(),
       text: z.string(),
+      textVi: z.string().optional(),
       branch: z.string().optional(),
       tag: z.string().optional(),
       link: z.object({

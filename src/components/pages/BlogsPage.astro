@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../BaseLayout.astro';
+import BlogCard from '../BlogCard.astro';
+import { getReadingTime } from '../../scripts/utils/reading-time';
+import { getGroupedBlogPosts } from '../../scripts/utils/blogs';
+import { getUi, localizePath, type Lang } from '../../i18n/ui';
+import '../../styles/pages/blogs.css';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const ui = getUi(lang);
+
+const groups = await getGroupedBlogPosts();
+const pickPost = (g: (typeof groups)[number]) => (lang === 'vi' ? g.vi ?? g.en! : g.en!);
+const allTags = [...new Set(groups.flatMap((g) => pickPost(g).data.tags))];
+---
+
+<BaseLayout
+  title={ui.blogsPage.metaTitle}
+  description={ui.blogsPage.metaDesc}
+  keywords="tech blog, web development blog, software engineering, JavaScript tutorials, coding stories, Khoa Ngo blog"
+  currentPage="blogs"
+  pageLang={lang}
+>
+  <section class="blogs-page">
+    <div class="container">
+      <header class="page-header">
+        <div class="page-header__top">
+          <div>
+            <p class="eyebrow">{ui.blogsPage.eyebrow}</p>
+            <h1 class="page-header__title">{ui.blogsPage.title}</h1>
+            <div class="accent-bar"></div>
+          </div>
+          <a href="/rss.xml" class="btn btn--frame blogs__rss-link" title="Subscribe to RSS feed">rss ↗</a>
+        </div>
+        <p class="page-header__lead">{ui.blogsPage.lead}</p>
+      </header>
+
+      <div class="blogs__controls">
+        <div class="blogs__search">
+          <input
+            type="text"
+            id="blog-search"
+            class="blogs__search-input"
+            placeholder={ui.blogsPage.searchPlaceholder}
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="blogs__filters">
+          <span class="blogs__filter-label">{ui.blogsPage.filterLabel}</span>
+          <button class="pill is-active" data-filter="all">{ui.blogsPage.allFilter}</button>
+          {allTags.map(tag => (
+            <button class="pill" data-filter={tag}>{tag}</button>
+          ))}
+        </div>
+      </div>
+
+      <div id="blog-posts" class="blog-grid" data-blog-lang={lang}>
+        {groups.map((group) => {
+          const post = pickPost(group);
+          const readingTime = getReadingTime(post.body);
+          return (
+            <BlogCard
+              title={post.data.title}
+              description={post.data.description}
+              slug={group.slug}
+              lang={lang}
+              langs={group.langs}
+              date={post.data.date}
+              tags={post.data.tags}
+              data-tags={post.data.tags.join(',')}
+              isUpcoming={group.isUpcoming}
+              readingTime={readingTime}
+            />
+          );
+        })}
+      </div>
+
+      <div class="blogs__pagination" id="blogs-pagination" style="display: none;">
+        <div class="blogs__pagination-pill">
+          <button id="prev-page" class="blogs__pagination-btn" aria-label="Previous page" disabled>←</button>
+          <span id="page-indicator" class="blogs__pagination-indicator">1 / 1</span>
+          <button id="next-page" class="blogs__pagination-btn" aria-label="Next page">→</button>
+        </div>
+      </div>
+
+      <p class="blogs__empty" id="empty-message" style="display: none;">
+        {ui.blogsPage.empty}
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "name": ui.blogsPage.metaTitle,
+  "description": ui.blogsPage.metaDesc,
+  "url": new URL(localizePath('/blogs', lang), Astro.site).toString(),
+  "author": {
+    "@type": "Person",
+    "name": "Khoa Ngo"
+  },
+  "blogPost": groups.map((group) => {
+    const post = pickPost(group);
+    return {
+      "@type": "BlogPosting",
+      "headline": post.data.title,
+      "description": post.data.description,
+      "datePublished": post.data.date,
+      "url": new URL(`/blogs/${lang}/${group.slug}`, Astro.site).toString()
+    };
+  })
+}, null, 2)} />
+
+<script>
+  import { initBlogController } from '../../scripts/blog-controller';
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBlogController);
+  } else {
+    initBlogController();
+  }
+</script>

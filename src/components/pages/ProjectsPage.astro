@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../BaseLayout.astro';
+import ProjectGallery from '../ProjectGallery.astro';
+import '../../styles/pages/projects.css';
+import { getLocalizedProjects, getProjectSlug } from '../../content/projects';
+import { BLOCK_COLORS } from '../../scripts/utils/palette';
+import { getUi, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const ui = getUi(lang);
+const projects = getLocalizedProjects(lang);
+const [leadProject, ...restProjects] = projects;
+---
+
+<BaseLayout
+  title={ui.projectsPage.metaTitle}
+  description={ui.projectsPage.metaDesc}
+  keywords="web development projects, Khoa Ngo projects, portfolio projects, software development, fullstack applications, open source"
+  currentPage="projects"
+  pageLang={lang}
+>
+  <section class="projects-page">
+    <div class="container">
+      <header class="page-header">
+        <p class="eyebrow">{ui.projectsPage.eyebrow}</p>
+        <h1 class="page-header__title">{ui.projectsPage.title}</h1>
+        <div class="accent-bar"></div>
+        <p class="page-header__lead">{ui.projectsPage.lead}</p>
+      </header>
+
+      <div class="projects-layout">
+        {leadProject && (() => {
+          const versions = (leadProject.versions ?? []).filter(v => v.images.length > 0);
+          const hasGallery = versions.length > 0;
+          const hasHighlights = Boolean(leadProject.highlights?.length);
+          const hasLinks = Boolean(leadProject.links.live || leadProject.links.source || leadProject.links.post);
+          return (
+            <article
+              id={getProjectSlug(leadProject.title)}
+              class:list={[
+                'project-card',
+                'project-card--lead',
+                `block--${BLOCK_COLORS[0]}`,
+                { 'project-card--showcase': hasGallery },
+              ]}
+              data-index={0}
+            >
+              <header class="project-card__header">
+                <h2>{leadProject.title}</h2>
+                <span class="project-card__period">{leadProject.period}</span>
+              </header>
+
+              <p class="project-card__description">{leadProject.description}</p>
+
+              {hasHighlights && (
+                <ul class="project-card__highlights" aria-label={`${leadProject.title} highlights`}>
+                  {leadProject.highlights!.map(item => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+
+              <div class="project-card__footer">
+                <ul class="project-card__tech">
+                  {leadProject.tech.map(tech => (
+                    <li>
+                      <a href={tech.url} target="_blank" rel="noopener" class="pill">
+                        {tech.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+
+                {hasLinks && (
+                  <div class="project-card__links">
+                    {leadProject.links.live && (
+                      <a href={leadProject.links.live} target="_blank" rel="noopener" class="project-card__cta project-card__cta--primary">
+                        {ui.featured.liveDemo}
+                      </a>
+                    )}
+                    {leadProject.links.source && (
+                      <a
+                        href={leadProject.links.source}
+                        target="_blank"
+                        rel="noopener"
+                        class:list={[
+                          'project-card__cta',
+                          leadProject.links.live ? 'project-card__cta--secondary' : 'project-card__cta--primary',
+                        ]}
+                      >
+                        {ui.featured.source}
+                      </a>
+                    )}
+                    {leadProject.links.post && (
+                      <a
+                        href={leadProject.links.post}
+                        class:list={[
+                          'project-card__cta',
+                          leadProject.links.live || leadProject.links.source
+                            ? 'project-card__cta--secondary'
+                            : 'project-card__cta--primary',
+                        ]}
+                      >
+                        {ui.featured.readPost}
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {hasGallery && <ProjectGallery title={leadProject.title} versions={versions} />}
+            </article>
+          );
+        })()}
+
+        <div class="project-masonry">
+          {restProjects.map((project, i) => {
+            const versions = (project.versions ?? []).filter(v => v.images.length > 0);
+            const hasLinks = Boolean(project.links.live || project.links.source || project.links.post);
+            const colorClass = `block--${BLOCK_COLORS[(i + 1) % BLOCK_COLORS.length]}`;
+
+            return (
+              <article id={getProjectSlug(project.title)} class:list={['project-card', colorClass]} data-index={i + 1}>
+                <header class="project-card__header">
+                  <h2>{project.title}</h2>
+                  <span class="project-card__period">{project.period}</span>
+                </header>
+
+                <p class="project-card__description">{project.description}</p>
+
+                {project.highlights && project.highlights.length > 0 && (
+                  <ul class="project-card__highlights" aria-label={`${project.title} highlights`}>
+                    {project.highlights.map(item => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                )}
+
+                {versions.length > 0 && <ProjectGallery title={project.title} versions={versions} />}
+
+                <ul class="project-card__tech">
+                  {project.tech.map(tech => (
+                    <li>
+                      <a href={tech.url} target="_blank" rel="noopener" class="pill">
+                        {tech.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+
+                {hasLinks && (
+                  <div class="project-card__links">
+                    {project.links.live && (
+                      <a href={project.links.live} target="_blank" rel="noopener" class="project-card__cta project-card__cta--primary">
+                        {ui.featured.liveDemo}
+                      </a>
+                    )}
+                    {project.links.source && (
+                      <a
+                        href={project.links.source}
+                        target="_blank"
+                        rel="noopener"
+                        class:list={[
+                          'project-card__cta',
+                          project.links.live ? 'project-card__cta--secondary' : 'project-card__cta--primary',
+                        ]}
+                      >
+                        {ui.featured.source}
+                      </a>
+                    )}
+                    {project.links.post && (
+                      <a
+                        href={project.links.post}
+                        class:list={[
+                          'project-card__cta',
+                          project.links.live || project.links.source
+                            ? 'project-card__cta--secondary'
+                            : 'project-card__cta--primary',
+                        ]}
+                      >
+                        {ui.featured.readPost}
+                      </a>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": ui.projectsPage.metaTitle,
+  "description": ui.projectsPage.metaDesc,
+  "itemListElement": projects.map((project, index) => ({
+    "@type": "ListItem",
+    "position": index + 1,
+    "item": {
+      "@type": "SoftwareApplication",
+      "name": project.title,
+      "description": project.description,
+      "applicationCategory": "Web Application",
+      "operatingSystem": "Web",
+      "author": {
+        "@type": "Person",
+        "name": "Khoa Ngo"
+      },
+      "url": project.links.live || project.links.source
+    }
+  }))
+}, null, 2)} />
+
+<script>
+  import { initProjectCards } from '../../scripts/project-card';
+  import { shuffleBlockColors } from '../../scripts/utils/palette';
+  shuffleBlockColors('.projects-layout .project-card');
+  initProjectCards();
+</script>

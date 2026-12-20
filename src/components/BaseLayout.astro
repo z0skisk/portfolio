@@ -4,6 +4,7 @@ import Footer from '../components/Footer.astro';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import Terminal from './Terminal.astro';
+import { getAlternatePath, getUi, type Lang } from '../i18n/ui';
 import '../styles/global.css';
 import '../styles/components/message-box.css';
 
@@ -43,11 +44,20 @@ const {
   alternateLinks = []
 } = Astro.props;
 
-const htmlLang = pageLang;
+const htmlLang: Lang = pageLang;
+const ui = getUi(htmlLang);
 const ogLocale = pageLang === 'vi' ? 'vi_VN' : 'en_US';
 const metaLanguage = pageLang === 'vi' ? 'Vietnamese' : 'English';
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const resolvedAlternates =
+  alternateLinks.length > 0
+    ? alternateLinks
+    : [
+        { hreflang: 'en', href: new URL(getAlternatePath(Astro.url.pathname, 'en'), Astro.site).toString() },
+        { hreflang: 'vi', href: new URL(getAlternatePath(Astro.url.pathname, 'vi'), Astro.site).toString() },
+        { hreflang: 'x-default', href: new URL(getAlternatePath(Astro.url.pathname, 'en'), Astro.site).toString() },
+      ];
 ---
 
 <!DOCTYPE html>
@@ -69,7 +79,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <meta name="keywords" content={keywords}>
   <meta name="theme-color" content={themeColor}>
   <link rel="canonical" href={canonicalURL.toString()}>
-  {alternateLinks.map((link) => (
+  {resolvedAlternates.map((link) => (
     <link rel="alternate" hreflang={link.hreflang} href={link.href}>
   ))}
   
@@ -153,20 +163,20 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   )}
 </head>
 <body>
-  <Header currentPage={currentPage} />
+  <Header currentPage={currentPage} lang={htmlLang} />
   
   <main id="top">
     <slot />
   </main>
   
-  <Footer />
+  <Footer lang={htmlLang} />
   <button
     id="back-to-top"
     class="back-to-top"
     type="button"
-    aria-label="Back to top"
+    aria-label={ui.nav.backToTop}
     aria-keyshortcuts="z"
-    title="Back to top (Z)"
+    title={ui.nav.backToTopTitle}
   >
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 19V5" />

@@ -1,29 +1,38 @@
 ---
-import { games } from '../../content/shelf';
+import { getLocalizedGames } from '../../content/shelf';
+import { getUi, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const ui = getUi(lang);
+const games = getLocalizedGames(lang);
 ---
 
 <section id="games" class="section section--split section--frame">
   <div class="container">
     <div class="section-head">
       <div>
-        <p class="eyebrow">also</p>
-        <h2 class="section-head__title">games</h2>
+        <p class="eyebrow">{ui.games.eyebrow}</p>
+        <h2 class="section-head__title">{ui.games.title}</h2>
         <div class="accent-bar"></div>
       </div>
       <div id="interests" class="games-intro">
         <slot />
       </div>
-      <p class="games-hint">click a cover for notes</p>
+      <p class="games-hint">{ui.games.hint}</p>
     </div>
 
-    <ul class="shelf-grid" aria-label="Favourite games">
+    <ul class="shelf-grid" aria-label={ui.games.ariaLabel}>
       {games.map((game, i) => (
         <li class="shelf-card">
           <button
             type="button"
             class="shelf-card__btn"
             data-shelf-index={i}
-            aria-label={`Read note about ${game.title}`}
+            aria-label={ui.games.readNote(game.title)}
           >
             <div class="shelf-card__frame">
               <img
@@ -49,15 +58,15 @@ import { games } from '../../content/shelf';
 <div id="shelf-modal" class="shelf-modal" hidden role="dialog" aria-modal="true" aria-labelledby="shelf-modal-title">
   <div class="shelf-modal__backdrop" data-shelf-close></div>
   <div class="shelf-modal__dialog" tabindex="-1">
-    <button type="button" class="shelf-modal__close" data-shelf-close aria-label="Close">×</button>
+    <button type="button" class="shelf-modal__close" data-shelf-close aria-label={ui.games.closeAria}>×</button>
     <div class="shelf-modal__media">
       <img id="shelf-modal-img" class="shelf-modal__img" src="" alt="" />
     </div>
     <div class="shelf-modal__body">
       <h3 id="shelf-modal-title" class="shelf-modal__title"></h3>
       <p id="shelf-modal-note" class="shelf-modal__note"></p>
-      <p class="shelf-modal__scroll-hint">scroll to next</p>
-      <p class="shelf-modal__swipe-hint">swipe left or right</p>
+      <p class="shelf-modal__scroll-hint">{ui.games.scrollHint}</p>
+      <p class="shelf-modal__swipe-hint">{ui.games.swipeHint}</p>
     </div>
   </div>
 </div>

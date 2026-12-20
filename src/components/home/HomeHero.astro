@@ -1,21 +1,50 @@
+---
+import { getUi, localizePath, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const ui = getUi(lang);
+const roleColors = ['pink', 'amber', 'mint'];
+---
+
 <section class="hero">
   <div class="container">
     <div class="hero__stage">
       <div class="hero__center">
-        <p class="eyebrow hero__eyebrow-center">Ho Chi Minh City, Vietnam</p>
-        <h1 id="hero-title" class="hero__title is-typing">Hi there,&#10;I'm Khoa.</h1>
-        <ul class="hero__roles" aria-label="Roles">
-          <li class="hero__role block--pink">developer</li>
-          <li class="hero__role block--amber">gamer</li>
-          <li class="hero__role block--mint">side projects</li>
+        <p class="eyebrow hero__eyebrow-center">{ui.hero.location}</p>
+        <h1
+          id="hero-title"
+          class="hero__title is-typing"
+          data-prefix={ui.hero.prefix}
+          data-names={JSON.stringify(ui.hero.names)}
+        >{ui.hero.prefix}Khoa.</h1>
+        <figure class="hero__portrait">
+          <img
+            src="/assets/avatar.jpg"
+            alt={ui.hero.avatarAlt}
+            class="hero__avatar"
+            width="800"
+            height="800"
+            loading="eager"
+            decoding="async"
+          />
+          <figcaption class="hero__portrait-cap">{ui.hero.avatarCaption}</figcaption>
+        </figure>
+        <ul class="hero__roles" aria-label={ui.hero.rolesAria}>
+          {ui.hero.roles.map((role, i) => (
+            <li class:list={['hero__role', `block--${roleColors[i % roleColors.length]}`]}>{role}</li>
+          ))}
         </ul>
         <p class="hero__lead">
-          I build for the web, <span class="scribble-under">ship side projects &amp; small tools</span>, and write notes here. Good things take time.
+          {ui.hero.leadBefore}<span class="scribble-under">{ui.hero.leadHighlight}</span>{ui.hero.leadAfter}
         </p>
         <div class="hero__actions">
-          <a href="/projects" class="btn btn--primary">view projects →</a>
-          <a href="/contact" class="btn btn--frame">say hi</a>
-          <span class="hero__hint">press <kbd>`</kbd> for terminal</span>
+          <a href={localizePath('/projects', lang)} class="btn btn--primary">{ui.hero.ctaProjects}</a>
+          <a href={localizePath('/contact', lang)} class="btn btn--frame">{ui.hero.ctaContact}</a>
+          <span class="hero__hint">{ui.hero.terminalPrefix}<kbd>`</kbd>{ui.hero.terminalSuffix}</span>
         </div>
       </div>
     </div>
