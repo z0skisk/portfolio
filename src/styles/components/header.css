@@ -164,7 +164,11 @@
   transform: translateY(-1px);
 }
 
-/* Tablet & Mobile: clean 2-row header */
+.header__dock-top {
+  display: none;
+}
+
+/* Tablet & Mobile: single-row top bar + floating bottom dock */
 @media (max-width: 960px) {
   .header {
     background: var(--bg-primary);
@@ -174,26 +178,70 @@
 
   .header__container {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    padding: 0.5rem max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px));
+    padding: 0.5rem max(var(--gutter), env(safe-area-inset-right, 0px)) 0.5rem max(var(--gutter), env(safe-area-inset-left, 0px));
     gap: 0.5rem;
   }
 
   .header__nav {
-    order: 3;
-    width: 100%;
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 98;
+    width: min(calc(100vw - 24px), 440px);
     justify-content: space-between;
-    padding: 0.3rem;
-    margin-bottom: 0.5rem;
-    border-radius: 6px;
+    padding: 0.35rem;
+    margin: 0;
+    background: color-mix(in srgb, var(--bg-secondary) 94%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.34), 3px 3px 0 var(--accent);
   }
 
   .header__link {
     flex: 1;
     text-align: center;
-    padding: 0.35rem 0.4rem;
+    padding: 0.42rem 0.4rem;
     font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .header__dock-top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 0;
+    height: 34px;
+    padding: 0;
+    margin-left: 0;
+    border: 0 solid var(--text-primary);
+    border-radius: 6px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition: width 0.2s ease, opacity 0.2s ease, margin-left 0.2s ease, background var(--transition-fast), color var(--transition-fast);
+  }
+
+  .header__dock-top.is-visible {
+    width: 36px;
+    margin-left: 0.2rem;
+    border-width: 1.5px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .header__dock-top:hover,
+  .header__dock-top:active {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
   }
 
   .header__term-btn,

@@ -107,24 +107,33 @@ const MAX_PREVIEW_TILES = 4;
                       </div>
                     )}
                     <div class="project-gallery__grid" data-count={previewImages.length}>
-                      {previewImages.map((src, ti) => (
-                        <button
-                          type="button"
-                          class:list={['project-gallery__tile', { 'project-gallery__tile--wide': previewImages.length === 3 && ti === 0 }]}
-                          data-image-index={ti}
-                          aria-label={`Open ${leadProject.title} (${initialVersion.label}) screenshot ${ti + 1}`}
-                        >
-                          <img
-                            src={src}
-                            alt={`${leadProject.title} (${initialVersion.label}) screenshot ${ti + 1}`}
-                            class="project-gallery__thumb"
-                            loading="lazy"
-                          />
-                          {ti === MAX_PREVIEW_TILES - 1 && extraCount > 0 && (
-                            <span class="project-gallery__more">+{extraCount}</span>
-                          )}
-                        </button>
-                      ))}
+                      {previewImages.map((src, ti) => {
+                        const caption = initialVersion.captions?.[ti];
+                        const label = caption
+                          ? `${leadProject.title} (${initialVersion.label}) ${caption}`
+                          : `${leadProject.title} (${initialVersion.label}) screenshot ${ti + 1}`;
+                        return (
+                          <button
+                            type="button"
+                            class:list={['project-gallery__tile', { 'project-gallery__tile--wide': previewImages.length === 3 && ti === 0 }]}
+                            data-image-index={ti}
+                            aria-label={`Open ${label}`}
+                          >
+                            <img
+                              src={src}
+                              alt={label}
+                              class="project-gallery__thumb"
+                              loading="lazy"
+                            />
+                            {caption && (
+                              <span class="project-gallery__caption">{caption}</span>
+                            )}
+                            {ti === MAX_PREVIEW_TILES - 1 && extraCount > 0 && (
+                              <span class="project-gallery__more">+{extraCount}</span>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </>
@@ -218,24 +227,33 @@ const MAX_PREVIEW_TILES = 4;
                       </div>
                     )}
                     <div class="project-gallery__grid" data-count={previewImages.length}>
-                      {previewImages.map((src, ti) => (
-                        <button
-                          type="button"
-                          class:list={['project-gallery__tile', { 'project-gallery__tile--wide': previewImages.length === 3 && ti === 0 }]}
-                          data-image-index={ti}
-                          aria-label={`Open ${project.title} (${initialVersion.label}) screenshot ${ti + 1}`}
-                        >
-                          <img
-                            src={src}
-                            alt={`${project.title} (${initialVersion.label}) screenshot ${ti + 1}`}
-                            class="project-gallery__thumb"
-                            loading="lazy"
-                          />
-                          {ti === MAX_PREVIEW_TILES - 1 && extraCount > 0 && (
-                            <span class="project-gallery__more">+{extraCount}</span>
-                          )}
-                        </button>
-                      ))}
+                      {previewImages.map((src, ti) => {
+                        const caption = initialVersion.captions?.[ti];
+                        const label = caption
+                          ? `${project.title} (${initialVersion.label}) ${caption}`
+                          : `${project.title} (${initialVersion.label}) screenshot ${ti + 1}`;
+                        return (
+                          <button
+                            type="button"
+                            class:list={['project-gallery__tile', { 'project-gallery__tile--wide': previewImages.length === 3 && ti === 0 }]}
+                            data-image-index={ti}
+                            aria-label={`Open ${label}`}
+                          >
+                            <img
+                              src={src}
+                              alt={label}
+                              class="project-gallery__thumb"
+                              loading="lazy"
+                            />
+                            {caption && (
+                              <span class="project-gallery__caption">{caption}</span>
+                            )}
+                            {ti === MAX_PREVIEW_TILES - 1 && extraCount > 0 && (
+                              <span class="project-gallery__more">+{extraCount}</span>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}

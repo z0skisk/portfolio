@@ -167,17 +167,24 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     import { initCopyButtons } from '../scripts/copy-button';
     initCopyButtons();
 
-    const backToTopBtn = document.getElementById('back-to-top');
-    if (backToTopBtn) {
+    const backToTopButtons = [
+      document.getElementById('back-to-top'),
+      document.getElementById('dock-back-to-top'),
+    ].filter((el): el is HTMLButtonElement => Boolean(el));
+
+    if (backToTopButtons.length > 0) {
       const updateVisibility = () => {
-        backToTopBtn.classList.toggle('is-visible', window.scrollY > 320);
+        const visible = window.scrollY > 320;
+        backToTopButtons.forEach((btn) => btn.classList.toggle('is-visible', visible));
       };
       window.addEventListener('scroll', updateVisibility, { passive: true });
       updateVisibility();
 
-      backToTopBtn.addEventListener('click', () => {
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      backToTopButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        });
       });
     }
   </script>

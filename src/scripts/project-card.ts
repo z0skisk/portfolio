@@ -9,6 +9,7 @@ import { createLightbox } from './lightbox';
 interface GalleryVersion {
   label: string;
   images: string[];
+  captions?: string[];
 }
 
 const MAX_PREVIEW_TILES = 4;
@@ -39,19 +40,31 @@ function initGallery(gallery: HTMLElement): void {
     grid.innerHTML = '';
 
     preview.forEach((src, ti) => {
+      const caption = version.captions?.[ti];
+      const label = caption
+        ? `${title} (${version.label}) ${caption}`
+        : `${title} (${version.label}) screenshot ${ti + 1}`;
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'project-gallery__tile';
       if (preview.length === 3 && ti === 0) btn.classList.add('project-gallery__tile--wide');
       btn.dataset.imageIndex = String(ti);
-      btn.setAttribute('aria-label', `Open ${title} (${version.label}) screenshot ${ti + 1}`);
+      btn.setAttribute('aria-label', `Open ${label}`);
 
       const img = document.createElement('img');
       img.src = src;
-      img.alt = `${title} (${version.label}) screenshot ${ti + 1}`;
+      img.alt = label;
       img.className = 'project-gallery__thumb';
       img.loading = 'lazy';
       btn.appendChild(img);
+
+      if (caption) {
+        const cap = document.createElement('span');
+        cap.className = 'project-gallery__caption';
+        cap.textContent = caption;
+        btn.appendChild(cap);
+      }
 
       if (ti === MAX_PREVIEW_TILES - 1 && extraCount > 0) {
         const badge = document.createElement('span');
@@ -68,8 +81,9 @@ function initGallery(gallery: HTMLElement): void {
     const tile = (e.target as HTMLElement).closest('.project-gallery__tile') as HTMLElement | null;
     if (!tile) return;
     const imageIndex = Number(tile.dataset.imageIndex) || 0;
-    const images = versions[versionIndex]?.images ?? [];
-    if (images.length) createLightbox(images, imageIndex);
+    const version = versions[versionIndex];
+    const images = version?.images ?? [];
+    if (images.length) createLightbox(images, imageIndex, version?.captions);
   });
 
   versionBtns.forEach((btn) => {

@@ -29,6 +29,8 @@ const homeCollection = defineCollection({
     timeline: z.array(z.object({
       year: z.string(),
       text: z.string(),
+      branch: z.string().optional(),
+      tag: z.string().optional(),
     })).optional(),
   }),
 });

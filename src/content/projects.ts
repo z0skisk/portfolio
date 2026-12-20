@@ -3,6 +3,7 @@
 export interface ProjectGalleryVersion {
   label: string;
   images: string[];
+  captions?: string[];
 }
 
 export interface Project {
@@ -32,7 +33,41 @@ export const projects: Project[] = [
     links: {
       source: 'https://github.com/z0skisk/oled-care'
     },
-    versions: []
+    versions: [
+      {
+        label: 'YouTube',
+        images: [
+          '/assets/projects/oled-care/youtube-before.jpg',
+          '/assets/projects/oled-care/youtube-after.jpg',
+        ],
+        captions: ['Before', 'After']
+      },
+      {
+        label: 'Reddit',
+        images: [
+          '/assets/projects/oled-care/reddit-before.jpg',
+          '/assets/projects/oled-care/reddit-after.jpg',
+        ],
+        captions: ['Before', 'After']
+      },
+      {
+        label: 'Tinhte',
+        images: [
+          '/assets/projects/oled-care/tinhte-before.jpg',
+          '/assets/projects/oled-care/tinhte-after.jpg',
+        ],
+        captions: ['Before', 'After']
+      },
+      {
+        label: 'Wikipedia',
+        images: [
+          '/assets/projects/oled-care/wikipedia-before.jpg',
+          '/assets/projects/oled-care/wikipedia-after.jpg',
+          '/assets/projects/oled-care/wikipedia-after-grey20.jpg',
+        ],
+        captions: ['Before', 'After', 'Greys → black 20%']
+      }
+    ]
   },
   {
     title: 'Vectorizer Search',

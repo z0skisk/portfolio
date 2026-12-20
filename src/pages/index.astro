@@ -49,7 +49,7 @@ function parseMarkdown(text: string): string {
 
 <BaseLayout
   title="Khoa Ngo | Web Developer Portfolio"
-  description="Portfolio of Khoa Ngo (zoskisk) Developer. I am very interested in everything about programming. Right now I self-host everything at zoskisk.com. Let's connect!"
+  description="Portfolio of Khoa Ngo (zoskisk), web developer. Building web apps, small tools, and sharing notes at zoskisk.com."
   keywords="Khoa Ngo, Khoa, zsk, zosk ,zoskisk, web developer, portfolio, JavaScript, TypeScript, Node.js, Docker, C#, .NET, software engineer, Vietnam developer, self-host"
   currentPage="home"
 >
@@ -57,9 +57,9 @@ function parseMarkdown(text: string): string {
     <div class="container">
       <div class="hero__stage">
         <div class="hero__pin hero__pin--note block--lavender" data-draggable>
-          <span class="hero__pin-label">SELF-HOSTED</span>
+          <span class="hero__pin-label">THIS SITE</span>
           <span class="hero__pin-title">zoskisk.com</span>
-          <span class="hero__pin-sub">homelab, astro &amp; tools</span>
+          <span class="hero__pin-sub">astro, ts &amp; experiments</span>
         </div>
 
         <a href="/projects" class="hero__pin hero__pin--ship block--mint" data-draggable>
@@ -77,20 +77,25 @@ function parseMarkdown(text: string): string {
             <li class="hero__role block--mint">side projects</li>
           </ul>
           <p class="hero__lead">
-            I build for the web, <span class="scribble-under">self-host everything at zoskisk.com</span>, and ship small tools. Good things take time.
+            I build for the web, <span class="scribble-under">ship side projects &amp; small tools</span>, and write notes here. Good things take time.
           </p>
           <div class="hero__actions">
             <a href="/projects" class="btn btn--primary">view projects →</a>
             <a href="/contact" class="btn btn--frame">say hi</a>
             <span class="hero__hint">press <kbd>`</kbd> for terminal</span>
           </div>
-          <a href="#featured-projects" class="hero__scroll-cue">scroll ↓</a>
         </div>
 
         <a href="#games" class="hero__pin hero__pin--ticket block--pink" data-draggable>
           <span class="hero__pin-label">GAMING</span>
           <span class="hero__pin-title">Valorant</span>
           <span class="hero__pin-sub">diamond 3, climbing ascendant →</span>
+        </a>
+
+        <a href="#featured-projects" class="hero__pin hero__pin--start block--amber" data-draggable>
+          <span class="hero__pin-label">EXPLORE</span>
+          <span class="hero__pin-title">let's start ↓</span>
+          <span class="hero__pin-sub">projects, notes &amp; games</span>
         </a>
       </div>
     </div>
@@ -200,31 +205,44 @@ function parseMarkdown(text: string): string {
     </div>
   </section>
 
-  <section id="about" class="section section--frame">
+  <section id="about" class="section section--split section--frame">
     <div class="container">
       <div class="section-head">
         <div>
           <p class="eyebrow">so far</p>
           <h2 class="section-head__title">timeline</h2>
           <div class="accent-bar"></div>
+          <div class="git-legend" aria-hidden="true">
+            <span class="git-legend__cmd">git log --graph</span>
+            <span class="git-legend__items">
+              <span class="git-ref git-ref--head">HEAD → main</span>
+              <span class="git-ref git-ref--branch">feat/*</span>
+            </span>
+          </div>
         </div>
       </div>
 
-      <ul class="timeline" aria-label="Timeline of my story">
+      <ol class="git-graph" aria-label="Timeline of my story">
         {
-          timeline.map((item: { year: string; text: string }) => (
-            <li class="timeline__item">
-              <span class="timeline__year">{item.year}</span>
-              <p class="timeline__text" set:html={parseMarkdown(item.text)} />
+          timeline.map((item: { year: string; text: string; branch?: string; tag?: string }, i: number) => (
+            <li class:list={['git-commit', { 'git-commit--head': i === 0, 'git-commit--side': Boolean(item.branch) }]}>
+              <div class="git-commit__rail" aria-hidden="true">
+                <span class="git-commit__node"></span>
+              </div>
+              <div class="git-commit__card">
+                <div class="git-commit__meta">
+                  <span class="git-commit__date">{item.year}</span>
+                  {i === 0 && <span class="git-ref git-ref--head">HEAD → main</span>}
+                  {item.branch && <span class="git-ref git-ref--branch">{item.branch}</span>}
+                  {item.tag && <span class="git-ref git-ref--tag">tag: {item.tag}</span>}
+                  {i > 0 && !item.branch && !item.tag && <span class="git-ref git-ref--main">main</span>}
+                </div>
+                <p class="git-commit__text" set:html={parseMarkdown(item.text)} />
+              </div>
             </li>
           ))
         }
-      </ul>
-
-      <div id="interests" class="interests-panel">
-        <span class="interests-panel__label">also</span>
-        {InterestsContent && <InterestsContent />}
-      </div>
+      </ol>
     </div>
   </section>
 
@@ -232,11 +250,15 @@ function parseMarkdown(text: string): string {
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="eyebrow">favourites</p>
+          <p class="eyebrow">also</p>
           <h2 class="section-head__title">games</h2>
           <div class="accent-bar"></div>
         </div>
         <span class="section-head__hint">click a cover for notes</span>
+      </div>
+
+      <div id="interests" class="games-intro">
+        {InterestsContent && <InterestsContent />}
       </div>
 
       <ul class="shelf-grid" aria-label="Favourite games">

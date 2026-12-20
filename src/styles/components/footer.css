@@ -60,6 +60,12 @@
   border-bottom-color: var(--accent);
 }
 
+@media (max-width: 960px) {
+  .footer {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (max-width: 640px) {
   .footer__container {
     flex-direction: column;

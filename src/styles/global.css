@@ -753,7 +753,7 @@ button,
 .back-to-top {
   position: fixed;
   right: max(var(--gutter), env(safe-area-inset-right, 0px));
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(36px + env(safe-area-inset-bottom, 0px));
   z-index: 95;
   width: 44px;
   height: 44px;
@@ -784,6 +784,12 @@ button,
   border-color: var(--accent);
   transform: translate(-1px, -2px);
   box-shadow: 4px 4px 0 var(--text-primary);
+}
+
+@media (max-width: 960px) {
+  .back-to-top {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

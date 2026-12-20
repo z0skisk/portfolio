@@ -8,13 +8,23 @@ import { createSwipeHandler } from './utils/swipe';
 /**
  * Creates and manages a lightbox for viewing images
  */
-export function createLightbox(images: string[], initialIndex: number = 0): void {
+export function createLightbox(images: string[], initialIndex: number = 0, captions?: string[]): void {
   const lightbox = document.createElement('div');
   lightbox.className = 'lightbox';
   
   let currentIndex = initialIndex;
   const hasMultipleImages = images.length > 1;
   const cleanupFunctions: (() => void)[] = [];
+
+  const formatCounter = (idx: number): string => {
+    const cap = captions?.[idx];
+    return cap ? `${cap}  ${idx + 1} / ${images.length}` : `${idx + 1} / ${images.length}`;
+  };
+
+  const formatAlt = (idx: number): string => {
+    const cap = captions?.[idx];
+    return cap ? `${cap} (${idx + 1} of ${images.length})` : `Image ${idx + 1} of ${images.length}`;
+  };
   
   const syncViewportMode = (): void => {
     const viewport = lightbox.querySelector('.lightbox__viewport') as HTMLElement | null;
@@ -31,11 +41,11 @@ export function createLightbox(images: string[], initialIndex: number = 0): void
     
     if (img) {
       img.src = images[currentIndex];
-      img.alt = `Image ${currentIndex + 1} of ${images.length}`;
+      img.alt = formatAlt(currentIndex);
       if (img.complete && img.naturalWidth > 0) syncViewportMode();
     }
     if (counter) {
-      counter.textContent = `${currentIndex + 1} / ${images.length}`;
+      counter.textContent = formatCounter(currentIndex);
     }
   };
   
@@ -70,11 +80,11 @@ export function createLightbox(images: string[], initialIndex: number = 0): void
           <path d="M9 18l6-6-6-6"/>
         </svg>
       </button>
-      <div class="lightbox__counter">${currentIndex + 1} / ${images.length}</div>
+      <div class="lightbox__counter">${formatCounter(currentIndex)}</div>
     ` : ''}
     <div class="lightbox__content">
       <div class="lightbox__viewport">
-        <img src="${images[currentIndex]}" class="lightbox__image" alt="Image ${currentIndex + 1} of ${images.length}">
+        <img src="${images[currentIndex]}" class="lightbox__image" alt="${formatAlt(currentIndex)}">
       </div>
       <div class="lightbox__bottom-bar">
         <div class="lightbox__bottom-bar__pill">
