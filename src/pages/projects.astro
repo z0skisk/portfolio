@@ -32,26 +32,27 @@ const MAX_PREVIEW_TILES = 4;
           const extraCount = initialVersion ? Math.max(0, initialVersion.images.length - MAX_PREVIEW_TILES) : 0;
           const hasLinks = Boolean(leadProject.links.live || leadProject.links.source);
           const hasGallery = Boolean(initialVersion);
+          const hasHighlights = Boolean(leadProject.highlights?.length);
           return (
             <article
               class:list={[
                 'project-card',
                 'project-card--lead',
                 `block--${BLOCK_COLORS[0]}`,
-                { 'project-card--split': hasGallery },
+                { 'project-card--showcase': hasGallery },
               ]}
               data-index={0}
             >
               {hasGallery ? (
                 <>
-                  <div class="project-card__info">
-                    <header class="project-card__header">
-                      <h2>{leadProject.title}</h2>
-                      <span class="project-card__period">{leadProject.period}</span>
-                    </header>
+                  <header class="project-card__header">
+                    <h2>{leadProject.title}</h2>
+                    <span class="project-card__period">{leadProject.period}</span>
+                  </header>
 
-                    <p class="project-card__description">{leadProject.description}</p>
+                  <p class="project-card__description">{leadProject.description}</p>
 
+                  <div class="project-card__footer">
                     <ul class="project-card__tech">
                       {leadProject.tech.map(tech => (
                         <li>
@@ -136,6 +137,14 @@ const MAX_PREVIEW_TILES = 4;
                       })}
                     </div>
                   </div>
+
+                  {hasHighlights && (
+                    <ul class="project-card__highlights" aria-label={`${leadProject.title} highlights`}>
+                      {leadProject.highlights!.map(item => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
                 </>
               ) : (
                 <>
@@ -204,6 +213,14 @@ const MAX_PREVIEW_TILES = 4;
                 </header>
 
                 <p class="project-card__description">{project.description}</p>
+
+                {project.highlights && project.highlights.length > 0 && (
+                  <ul class="project-card__highlights" aria-label={`${project.title} highlights`}>
+                    {project.highlights.map(item => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                )}
 
                 {initialVersion && (
                   <div

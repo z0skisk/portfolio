@@ -11,6 +11,7 @@ export interface Project {
   period: string;
   summary?: string;
   description: string;
+  highlights?: string[];
   tech: { name: string; url: string }[];
   links: {
     live?: string;
@@ -25,6 +26,12 @@ export const projects: Project[] = [
     period: 'December 2026 to Present',
     summary: 'Chrome extension for OLED screens with true-black dark mode, media dimming, and burn-in protection.',
     description: 'Chrome extension for OLED screens, with true-black dark mode and burn-in protection. It can dim images and videos, darken or hide any element, and cover static logos with black boxes. Also runs on Edge, Brave and Firefox.',
+    highlights: [
+      'True-black #000000 engine for both light and already-dark sites',
+      '4-channel tone sliders (Greys → black, bright colors, text & media dimming)',
+      'Burn-in tools: Lights off cinema mode, Pick / Move element, Cover box',
+      'Lightweight Manifest V3 (~360 KB) for Chrome, Brave, Edge & Firefox',
+    ],
     tech: [
       { name: 'TypeScript', url: 'https://www.typescriptlang.org/' },
       { name: 'Manifest V3', url: 'https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3' },
@@ -100,7 +107,6 @@ export const projects: Project[] = [
       { name: 'Docker', url: 'https://www.docker.com/' }
     ],
     links: {
-      live: 'https://zoskisk.vercel.app/',
       source: 'https://github.com/z0skisk/portfolio'
     },
     versions: [
